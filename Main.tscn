@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://ceaspl41j7v4t" path="res://Tiles/Grass_48_tiles-Sheet.png" id="5_fos0i"]
 [ext_resource type="Texture2D" uid="uid://b6n3vyutasxpc" path="res://placeholder art/Tiles/house_tile_sheet.png" id="6_3ccbu"]
 [ext_resource type="Texture2D" uid="uid://duf6v327uokon" path="res://Tiles/Housetileset.png" id="6_3dxm6"]
+[ext_resource type="Texture2D" uid="uid://dx5hcqk0tt4l7" path="res://placeholder art/Tiles/siding_white.png" id="7_1w2xm"]
 [ext_resource type="PackedScene" uid="uid://c2sagbxhtu14v" path="res://scenes/ui/hud.tscn" id="7_hud0"]
 [ext_resource type="Script" uid="uid://ba0kcda5om5iy" path="res://scripts/world.gd" id="8_world"]
 [ext_resource type="Script" uid="uid://buv5yqy5x4xah" path="res://scripts/bird.gd" id="9_bird"]
@@ -36,10 +37,10 @@
 [ext_resource type="Texture2D" uid="uid://gqq8ji31cj0k" path="res://parralaxing placeholders/mountains.png" id="37_mountains"]
 [ext_resource type="Texture2D" uid="uid://ct2cjjpc8odtn" path="res://parralaxing placeholders/hills.png" id="38_hills"]
 [ext_resource type="Texture2D" uid="uid://d4vfceaarhci" path="res://parralaxing placeholders/forest.png" id="39_forest"]
+[ext_resource type="PackedScene" path="res://StairExamples.tscn" id="40_stairs"]
 [ext_resource type="Texture2D" uid="uid://dgh4xc4inf21f" path="res://art/ToBeAdded/Dining Table.png" id="41_dining"]
 [ext_resource type="Texture2D" uid="uid://coqys62xv8thn" path="res://art/ToBeAdded/desk.png" id="42_desk"]
 [ext_resource type="Texture2D" uid="uid://bs0yt3s6hok6" path="res://art/ToBeAdded/cot.png" id="43_cot"]
-[ext_resource type="PackedScene" path="res://StairExamples.tscn" id="40_stairs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_trn2v"]
 
@@ -577,6 +578,11 @@ texture_region_size = Vector2i(32, 32)
 15:0/0 = 0
 16:0/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gngx1"]
+texture = ExtResource("7_1w2xm")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vi5kq"]
 texture = ExtResource("6_3ccbu")
 texture_region_size = Vector2i(32, 32)
@@ -631,6 +637,7 @@ sources/0 = SubResource("TileSetAtlasSource_r0du0")
 sources/1 = SubResource("TileSetAtlasSource_3dxm6")
 sources/2 = SubResource("TileSetAtlasSource_lgr22")
 sources/5 = SubResource("TileSetAtlasSource_vi5kq")
+sources/3 = SubResource("TileSetAtlasSource_gngx1")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gojo_luke"]
 atlas = ExtResource("33_gojo")
@@ -694,7 +701,6 @@ tile_set = SubResource("TileSet_cm0pq")
 [node name="HUD" parent="." unique_id=516852715 instance=ExtResource("7_hud0")]
 
 [node name="ParallaxBG" type="ParallaxBackground" parent="." unique_id=421904337]
-layer = -100
 
 [node name="Sky" type="ParallaxLayer" parent="ParallaxBG" unique_id=782341190]
 motion_scale = Vector2(0, 1)
@@ -952,3 +958,8 @@ script = ExtResource("15_killbox")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="World/Killbox" unique_id=1522578914]
 shape = SubResource("RectangleShape2D_killbox")
+
+[node name="Cot" type="Sprite2D" parent="." unique_id=1464707258]
+position = Vector2(261.5, -10.5)
+scale = Vector2(3.46875, 2.53125)
+texture = ExtResource("43_cot")
