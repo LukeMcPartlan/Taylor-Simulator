@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://dg53qgtjoi7ha" path="res://art/furniture/kitchen_sink.png" id="25_preview"]
 [ext_resource type="Texture2D" uid="uid://b1rsf1xpqt43r" path="res://art/furniture/bookshelf.png" id="26_preview"]
 [ext_resource type="Script" uid="uid://gi0eo878mv0" path="res://scripts/options_menu.gd" id="29_options"]
+[ext_resource type="Script" uid="uid://1bbYyoNemGfNb" path="res://scripts/kia_car.gd" id="49_kiacar"]
 [ext_resource type="Texture2D" uid="uid://bcklxmdctuiqs" path="res://art/furniture/toilet.png" id="29_preview"]
 [ext_resource type="Texture2D" uid="uid://qsj16eetdyr0" path="res://art/furniture/trash_can.png" id="30_preview"]
 [ext_resource type="Texture2D" uid="uid://dwvnccogqi2rg" path="res://art/furniture/microwave.png" id="31_preview"]
@@ -37,7 +38,6 @@
 [ext_resource type="Texture2D" uid="uid://gqq8ji31cj0k" path="res://parralaxing placeholders/mountains.png" id="37_mountains"]
 [ext_resource type="Texture2D" uid="uid://ct2cjjpc8odtn" path="res://parralaxing placeholders/hills.png" id="38_hills"]
 [ext_resource type="Texture2D" uid="uid://d4vfceaarhci" path="res://parralaxing placeholders/forest.png" id="39_forest"]
-[ext_resource type="PackedScene" path="res://scenes/harriman_park.tscn" id="48_harriman"]
 [ext_resource type="PackedScene" path="res://StairExamples.tscn" id="40_stairs"]
 [ext_resource type="Texture2D" uid="uid://c4qajjv47c7cl" path="res://art/ToBeAdded/kia.png" id="44_kia"]
 [ext_resource type="Texture2D" uid="uid://c6r3twctin15n" path="res://art/ToBeAdded/Wheel.png" id="45_wheel"]
@@ -784,8 +784,6 @@ script = ExtResource("8_world")
 
 [node name="StairExamples" parent="World" unique_id=1557119051 instance=ExtResource("40_stairs")]
 
-[node name="HarrimanPark" parent="World" unique_id=1104202507 instance=ExtResource("48_harriman")]
-
 [node name="BirdRobin" type="Area2D" parent="World" unique_id=27467318]
 position = Vector2(-1162, -122.999985)
 rotation = 0.03222679
@@ -982,21 +980,24 @@ position = Vector2(200, 32)
 scale = Vector2(2, 2)
 texture = ExtResource("43_cot")
 
-[node name="kia" type="Sprite2D" parent="World/Decor" unique_id=1104202504]
-z_index = -1
+[node name="KiaCar" type="Node2D" parent="World" unique_id=1104202508]
 position = Vector2(880, -148)
+script = ExtResource("49_kiacar")
+
+[node name="Body" type="Sprite2D" parent="World/KiaCar" unique_id=1104202504]
+z_index = -1
 scale = Vector2(2, 2)
 texture = ExtResource("44_kia")
 
-[node name="kia_wheel_front" type="Sprite2D" parent="World/Decor" unique_id=1104202505]
+[node name="WheelFront" type="Sprite2D" parent="World/KiaCar" unique_id=1104202505]
 z_index = -1
-position = Vector2(839, -108)
+position = Vector2(-41, 40)
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("45_wheel")
 
-[node name="kia_wheel_rear" type="Sprite2D" parent="World/Decor" unique_id=1104202506]
+[node name="WheelRear" type="Sprite2D" parent="World/KiaCar" unique_id=1104202506]
 z_index = -1
-position = Vector2(923, -108)
+position = Vector2(43, 40)
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("45_wheel")
 

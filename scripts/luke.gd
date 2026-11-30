@@ -84,7 +84,9 @@ func _ready() -> void:
 
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = frames
-	_sprite.scale = Vector2(2, 2)
+	# Same size as Taylor (scale 1): Luke's sheet is 32x32 frames, same
+	# as hers, so 1:1 is a true match.
+	_sprite.scale = Vector2(1, 1)
 	_sprite.play(&"idle")
 	add_child(_sprite)
 
