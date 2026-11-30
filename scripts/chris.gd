@@ -73,7 +73,9 @@ func _ready() -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = frames
 	_sprite.modulate = Color(0.0, 0.0, 0.0)
-	_sprite.scale = Vector2(2, 2)
+	# Same size as everyone else (scale 1): 32x32 frames, same as
+	# Taylor and Luke. Chris keeps his all-black tint.
+	_sprite.scale = Vector2(1, 1)
 	_sprite.play(&"idle")
 	add_child(_sprite)
 

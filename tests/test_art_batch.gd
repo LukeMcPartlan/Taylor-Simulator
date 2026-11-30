@@ -94,6 +94,16 @@ func _run_tests() -> void:
 	_check(luke_spr != null, "luke: has a walk sprite")
 	_check(luke_spr != null and luke_spr.scale == Vector2(1, 1),
 		"luke: sprite scale 1, same size as Taylor")
+	var chris = load("res://scripts/chris.gd").new()
+	get_root().add_child(chris)
+	await process_frame
+	var chris_spr: AnimatedSprite2D = null
+	for c in chris.get_children():
+		if c is AnimatedSprite2D:
+			chris_spr = c
+	_check(chris_spr != null, "chris: has a walk sprite")
+	_check(chris_spr != null and chris_spr.scale == Vector2(1, 1),
+		"chris: sprite scale 1, same size as everyone else")
 	# Cot is still the kids bed; desk still in Taylor's room.
 	var cot = decor.get_node_or_null("cot") as Sprite2D
 	_check(cot != null and cot.position == Vector2(200, 32),
