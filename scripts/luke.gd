@@ -67,9 +67,10 @@ var _prompt: Label
 func _ready() -> void:
 	# Stations find Luke through this group.
 	add_to_group("luke")
-	# Sprite: the Gojo walk sheet (8 frames of 32x32). Built in code from
-	# AtlasTextures so we don't need a SpriteFrames resource file.
-	var tex: Texture2D = load("res://Player/GojoWalk-Sheet.png")
+	# Sprite: Luke's own walk sheet (8 frames of 32x32, drawn by Luke).
+	# Built in code from AtlasTextures so we don't need a SpriteFrames
+	# resource file.
+	var tex: Texture2D = load("res://Player/Lukewalk.png")
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"idle")
 	frames.add_frame(&"idle", _atlas_frame(tex, 0))

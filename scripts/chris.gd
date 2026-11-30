@@ -58,7 +58,7 @@ var _area: Area2D
 func _ready() -> void:
 	add_to_group("chris")
 	# Same walk sheet as Luke, tinted all black (placeholder art).
-	var tex: Texture2D = load("res://Player/GojoWalk-Sheet.png")
+	var tex: Texture2D = load("res://Player/Lukewalk.png")
 	var frames := SpriteFrames.new()
 	frames.add_animation(&"idle")
 	frames.add_frame(&"idle", _atlas_frame(tex, 0))
