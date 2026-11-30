@@ -1,8 +1,8 @@
 class_name ModeStoreBase
 extends Area2D
-## Base class for the three walk-up night store kiosks (night-shift, meltdown,
-## combo-mom). Subclasses provide the inventory; this handles the kiosk
-## visuals, the open/closed prompt, and the number-key shop menu.
+## Base class for the walk-up laptop stores. Subclasses provide the
+## inventory; this handles the open/closed prompt and the shop menu.
+## The laptop subclass shows its own sprite; there is no kiosk/stall art.
 ##
 ## Subclass contract:
 ## - store_title() -> String       e.g. "🌙 NIGHT STORE"
@@ -31,7 +31,6 @@ var _menu_open: bool = false
 var _was_open: bool = false
 
 var _marker: ColorRect
-var _visual_spr: Sprite2D = null  # stall sprite (replaces the old kiosk block)
 var _title_label: Label
 var _prompt: Label
 var _menu_layer: CanvasLayer
@@ -48,18 +47,15 @@ func _ready() -> void:
 	shape.shape = circle
 	add_child(shape)
 
-	# The shop: a little night-store stall sprite (was a ColorRect block).
+	# The shop marker: a ColorRect block (hidden by the laptop subclass,
+	# which shows its own sprite instead). No stall/kiosk art here —
+	# every store in the game is Taylor's laptop on her desk.
 	_marker = ColorRect.new()
 	_marker.size = Vector2(96, 64)
 	_marker.position = Vector2(-48, -64)
 	_marker.color = CLOSED_COLOR
 	_marker.hide()
 	add_child(_marker)
-	var spr := Sprite2D.new()
-	spr.texture = load("res://placeholder art/Sprites/night_store.png")
-	spr.position = Vector2(0, -22)
-	add_child(spr)
-	_visual_spr = spr
 
 	var title := _make_label(store_title(), Vector2(-90, -72), Vector2(180, 28), 20)
 	title.modulate = Color(1.0, 0.85, 0.4)
@@ -253,10 +249,6 @@ func _build_menu() -> void:
 
 func _refresh_open_state() -> void:
 	_marker.color = OPEN_COLOR if is_open() else CLOSED_COLOR
-	if _visual_spr != null:
-		# Gold glow when open, dimmed gray when closed (replaces the old
-		# kiosk block colors).
-		_visual_spr.modulate = Color(1.15, 1.05, 0.85) if is_open() else Color(0.55, 0.55, 0.62)
 
 
 func _update_prompt() -> void:

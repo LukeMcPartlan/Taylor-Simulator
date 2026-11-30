@@ -94,6 +94,21 @@ func _run_tests() -> void:
 	_check(world != null, "world exists")
 	var store = _find_store(world)
 	_check(store != null, "laptop store exists in the world")
+
+	# The laptop is the only store art: no market-stall sprite, and the
+	# laptop sits ON the desk in Taylor's room (store at the laptop marker,
+	# desk surface ~2px above the marker, laptop 32px tall at -18).
+	var store_sprites: Array = []
+	for c in store.get_children():
+		if c is Sprite2D:
+			store_sprites.append(c)
+	_check(store_sprites.size() == 1, "laptop: exactly one store sprite (no market stall)")
+	if store_sprites.size() == 1:
+		var spr: Sprite2D = store_sprites[0]
+		_check(spr.texture != null and String(spr.texture.resource_path).ends_with("Laptop.png"),
+			"laptop: the one sprite is the laptop")
+		_check(spr.position == Vector2(0, -18),
+			"laptop: sits on the desk at (0, -18)")
 	var m = GS.get("mode_hook")
 
 	# Open at any hour (old store was 9pm-11pm).

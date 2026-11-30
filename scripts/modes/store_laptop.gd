@@ -97,19 +97,20 @@ func _amazon_defs() -> Array:
 
 func _ready() -> void:
 	super._ready()
-	# The laptop is a small sprite now (was a stack of ColorRects) — it sits
-	# on the desk decor at the marker, much smaller than before.
+	# The laptop sits ON the desk decor at the marker: the desk art only
+	# fills its bottom half, so the desk surface is ~2px above the marker
+	# and the laptop (32px tall) centers at -18 to rest on it.
 	_marker.hide()
 	var spr := Sprite2D.new()
 	spr.texture = load("res://art/ToBeAdded/Laptop.png")
-	spr.position = Vector2(0, -80)
+	spr.position = Vector2(0, -18)
 	add_child(spr)
 	_new_email()
 	# Pull the title/prompt down to sit just above the little laptop.
 	if _title_label != null:
-		_title_label.position = Vector2(-90, -124)
+		_title_label.position = Vector2(-90, -62)
 	if _prompt != null:
-		_prompt.position = Vector2(-110, -154)
+		_prompt.position = Vector2(-110, -92)
 
 
 func store_title() -> String:
