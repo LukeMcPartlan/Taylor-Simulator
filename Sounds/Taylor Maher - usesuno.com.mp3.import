@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://don1dyiwo4x04"
+path="res://.godot/imported/Taylor Maher - usesuno.com.mp3-300bc8dc80abd382b62bc03ef8989091.mp3str"
+
+[deps]
+
+source_file="res://Sounds/Taylor Maher - usesuno.com.mp3"
+dest_files=["res://.godot/imported/Taylor Maher - usesuno.com.mp3-300bc8dc80abd382b62bc03ef8989091.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

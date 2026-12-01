@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://u818ipgvvn25"
+path="res://.godot/imported/Simple and Clean (Piano Version) ~ Kingdom Hearts ~ by Sam Yung.mp3-cb216baf3c817a0130c7baeb40eb0329.mp3str"
+
+[deps]
+
+source_file="res://Sounds/Simple and Clean (Piano Version) ~ Kingdom Hearts ~ by Sam Yung.mp3"
+dest_files=["res://.godot/imported/Simple and Clean (Piano Version) ~ Kingdom Hearts ~ by Sam Yung.mp3-cb216baf3c817a0130c7baeb40eb0329.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
