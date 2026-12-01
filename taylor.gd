@@ -106,8 +106,8 @@ func _tick_footsteps(delta: float) -> void:
 
 func _surface_at_feet() -> String:
 	# The road corridor east of the house is road, whatever the tiles say
-	# (no road tiles are painted on this branch — the car drives a logical
-	# road, and walking its ground path should sound like road too).
+	# (road tiles are painted there too — this is belt-and-braces so the
+	# car drives a logical road and walking its path sounds like road).
 	if global_position.x >= 800.0:
 		return "road"
 	# The floor itself: road tiles (6) or house tiles (2/5) at the feet.

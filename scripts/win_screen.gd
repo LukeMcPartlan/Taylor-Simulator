@@ -7,8 +7,8 @@ extends CanvasLayer
 ## Mode (done by the car before this screen opens).
 ##
 ## Two ways out: Play Again starts a fresh run in the current mode
-## (Taylor teleports home, the car resets); Main Menu goes back to the
-## mode-select screen. Either way the music stops.
+## (Taylor teleports home, the car resets); Back goes to the mode-select
+## screen. Either way the win song stops and the background music comes back.
 
 const PIXEL_FONT: Font = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const WIN_SONG: String = "res://Sounds/Taylor Maher - usesuno.com.mp3"
@@ -80,13 +80,13 @@ func _ready() -> void:
 	again.pressed.connect(_on_play_again)
 	buttons.add_child(again)
 
-	var menu := Button.new()
-	menu.text = "🏠 MAIN MENU"
-	menu.custom_minimum_size = Vector2(220, 56)
-	menu.add_theme_font_override("font", PIXEL_FONT)
-	menu.add_theme_font_size_override("font_size", 16)
-	menu.pressed.connect(_on_main_menu)
-	buttons.add_child(menu)
+	var back := Button.new()
+	back.text = "⬅ BACK"
+	back.custom_minimum_size = Vector2(220, 56)
+	back.add_theme_font_override("font", PIXEL_FONT)
+	back.add_theme_font_size_override("font_size", 16)
+	back.pressed.connect(_on_back)
+	buttons.add_child(back)
 
 	# Taylor dancing: the pole sheet, 11 frames, built in code like Luke's
 	# walk cycle (no SpriteFrames resource file needed).
@@ -127,13 +127,15 @@ func _place_dancer() -> void:
 
 func _on_play_again() -> void:
 	SoundManager.stop_music()
+	SoundManager.start_bgm()
 	if _car != null and _car.has_method("_teleport_home"):
 		_car.call("_teleport_home")
 	GameState.new_run()
 	queue_free()
 
 
-func _on_main_menu() -> void:
+func _on_back() -> void:
 	SoundManager.stop_music()
+	SoundManager.start_bgm()
 	queue_free()
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")

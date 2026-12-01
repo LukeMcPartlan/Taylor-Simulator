@@ -7,9 +7,10 @@ extends SceneTree
 ##  - mode_name() is "Paradise" in Paradise Mode
 ##  - the Paradise mode node builds and reports the right id/tag
 ##  - the YOU WIN screen builds: title, dancing Taylor (pole sheet),
-##    Play Again + Main Menu buttons, Taylor Maher song loadable
-##  - the Simple and Clean mp3 exists and loads, but is NOT wired to the
-##    win screen (it has no home yet — do not guess one)
+##    Play Again + Back buttons, Taylor Maher song loadable; the
+##    background music yields to the win song and resumes on Back
+##  - Simple and Clean IS the default background music now: it plays from
+##    game start at -30 dB (it never plays on the win screen itself)
 ##
 ## Run: godot --headless --script tests/test_win_flow.gd
 ##
@@ -137,8 +138,8 @@ func _run_tests() -> void:
 		"win screen says Paradise unlocked")
 	_check(_find_button(win, "PLAY AGAIN") != null,
 		"win screen has a Play Again button")
-	_check(_find_button(win, "MAIN MENU") != null,
-		"win screen has a Main Menu button")
+	_check(_find_button(win, "BACK") != null,
+		"win screen has a Back button (Main Menu is gone)")
 	var dancer: AnimatedSprite2D = null
 	for child in win.get_children():
 		if child is AnimatedSprite2D:
@@ -153,16 +154,29 @@ func _run_tests() -> void:
 	_check(song != null, "Taylor Maher song loads for the win screen")
 	var sm = root.get_node("/root/SoundManager")
 	_check(bool(sm.call("music_playing")), "win screen plays the Taylor Maher song")
-	sm.call("stop_music")
-	win.queue_free()
-	await _frames(2)
+	_check(not bool(sm.call("bgm_playing")),
+		"win screen stops the background music for Taylor Maher")
+	# --- Back: the menu scene loads and the background music comes back ---------
+	var back := _find_button(win, "BACK")
+	back.pressed.emit()
+	await _frames(5)
+	_check(get_root().get_node_or_null("WinScreen") == null,
+		"back: win screen gone after Back")
+	_check(current_scene != null and current_scene.name == "MainMenu",
+		"back: Back button loads the main menu")
+	_check(bool(sm.call("bgm_playing")),
+		"back: background music resumes after Back")
+	_check(not bool(sm.call("music_playing")),
+		"back: win song stops after Back")
 
-	# --- Simple and Clean: exists, but has no home yet ------------------------------
+	# --- Simple and Clean IS the default background music now ----------------------
 	var home_song: AudioStream = load(HOME_SONG)
 	_check(home_song != null, "Simple and Clean mp3 exists and loads")
+	_check(absf(float(sm.BGM_DB) - -30.0) < 0.01,
+		"bgm: Simple and Clean plays at -30 dB (very low)")
 	_check(not String(load("res://scripts/win_screen.gd").get_source_code()
 		).contains("Simple and Clean"),
-		"win screen does not use Simple and Clean (unwired on purpose)")
+		"win screen does not use Simple and Clean (BGM only, Taylor Maher here)")
 
 	_cleanup()
 

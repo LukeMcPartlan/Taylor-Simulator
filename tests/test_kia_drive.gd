@@ -5,11 +5,13 @@ extends SceneTree
 ##  - Buying the Kia (mid-run) reveals the car on the spot.
 ##  - E near the car swaps the player to the Kia (Taylor hides, car drives)
 ##  - A/D moves the car along the road and the wheels spin
-##  - Reaching the end of the road opens the YOU WIN screen (not pole
-##    class): black background, big YOU WIN, Taylor dancing, Taylor Maher
-##    song — and Paradise Mode unlocks (persisted).
+##  - Reaching the end of the road fades to black first, then opens the
+##    YOU WIN screen (not pole class): black background, big YOU WIN,
+##    Taylor dancing, Taylor Maher song — and Paradise Mode unlocks
+##    (persisted). The background music yields to the win song and comes
+##    back on either exit.
 ##  - Play Again: car resets, Taylor returns, a fresh run starts.
-##  - Main Menu: the menu scene loads.
+##  - Back: the menu scene loads.
 ##  - The pole class cutscene scene is still intact (loads, has `finished`).
 ##
 ## Run: godot --headless --script tests/test_kia_drive.gd
@@ -150,23 +152,34 @@ func _run_tests() -> void:
 	_check(player.global_position == car.global_position,
 		"drive: Taylor rides along (camera follows the car)")
 
-	# --- Reach the end of the road: YOU WIN ------------------------------------
+	# --- Reach the end of the road: fade to black, then YOU WIN ---------------
+	# (Short fade in tests so the round trip doesn't wait a real second.)
+	car.fade_seconds = 0.05
 	_check(not bool(GS.call("is_mode_unlocked", MODE_PARADISE)),
 		"win: Paradise locked before the win")
 	car.position.x = car.ROAD_END_X - 1.0
 	car._drive(0.5, 1.0)
 	_check(car.state == 3, "win: reaching the road end enters the WIN state")
+	_check(get_root().get_node_or_null("WinScreen") == null,
+		"win: screen waits for the fade (not instant)")
+	_check(get_root().get_node_or_null("WinFade") != null,
+		"win: fade-to-black starts at the end of the road")
+	await _frames(15)
 	var win = get_root().get_node_or_null("WinScreen")
-	_check(win != null, "win: YOU WIN screen opens at the end of the road")
+	_check(win != null, "win: YOU WIN screen opens after the fade")
+	_check(get_root().get_node_or_null("WinFade") == null,
+		"win: fade layer is gone once the screen opens")
 	_check(bool(GS.call("is_mode_unlocked", MODE_PARADISE)),
 		"win: Paradise unlocks on winning")
 	_check(not bool(SM.call("engine_running")), "win: engine loop stops")
 	_check(bool(SM.call("music_playing")), "win: Taylor Maher song plays")
+	_check(not bool(SM.call("bgm_playing")),
+		"win: background music yields to the win song")
 	if win != null:
 		var again := _find_button(win, "PLAY AGAIN")
-		var menu := _find_button(win, "MAIN MENU")
+		var back := _find_button(win, "BACK")
 		_check(again != null, "win: Play Again button exists")
-		_check(menu != null, "win: Main Menu button exists")
+		_check(back != null, "win: Back button exists")
 		# --- Play Again: fresh run, car reset ----------------------------------
 		again.pressed.emit()
 		await _frames(3)
@@ -179,27 +192,31 @@ func _run_tests() -> void:
 		_check(bool(GS.get("sim_running")), "again: sim running again")
 		_check(int(GS.get("day_number")) == 1, "again: fresh run starts on day 1")
 		_check(not bool(SM.call("music_playing")), "again: win song stops")
+		_check(bool(SM.call("bgm_playing")), "again: background music comes back")
 		var home = main.get_node("World/Spawns/default")
 		# She falls from the marker (203,-359) to the upstairs floor
 		# (~12 px below it) once physics resumes, so allow the landing.
 		_check(player.global_position.distance_to(home.global_position) < 20.0,
 			"again: Taylor teleported back home")
 
-		# --- Drive to the end again, then Main Menu -----------------------------
+		# --- Drive to the end again, then Back ----------------------------------
 		car.enter_driving()
 		car.position.x = car.ROAD_END_X - 1.0
 		car._drive(0.5, 1.0)
+		await _frames(15)
 		win = get_root().get_node_or_null("WinScreen")
 		_check(win != null, "win: second win screen opens")
 		if win != null:
-			menu = _find_button(win, "MAIN MENU")
-			menu.pressed.emit()
+			back = _find_button(win, "BACK")
+			back.pressed.emit()
 			await _frames(5)
 			_check(current_scene != null
 				and current_scene.name == "MainMenu",
-				"menu: Main Menu button loads the main menu")
+				"menu: Back button loads the main menu")
 			_check(get_root().get_node_or_null("WinScreen") == null,
 				"menu: win screen gone after going to the menu")
+			_check(bool(SM.call("bgm_playing")),
+				"menu: background music back on the menu")
 
 	# --- The pole class cutscene is still intact --------------------------------
 	var cut = load("res://scenes/pole_class.tscn").instantiate()

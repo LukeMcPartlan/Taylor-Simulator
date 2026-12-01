@@ -34,6 +34,9 @@ var _prompt: Label
 ## car is hidden and inert — it does not exist yet.
 var _available := false
 var _area: Area2D
+## Fade-to-black length (seconds) before the YOU WIN screen opens.
+## Tests shorten this so the win round trip doesn't wait a real second.
+var fade_seconds: float = 1.0
 
 @onready var _body: Sprite2D = $Body
 @onready var _wheel_f: Sprite2D = $WheelFront
@@ -179,9 +182,11 @@ func _start_cutscene() -> void:
 
 
 ## The road end, driving the purchased car: YOU WIN. Freeze the sim, unlock
-## Paradise Mode (persisted), and open the win screen. The car waits in
-## WIN state until the player picks Play Again or Main Menu on the screen.
+## Paradise Mode (persisted), fade to black, and THEN open the win screen.
+## The car waits in WIN state until the player picks Play Again or Back.
 func _start_win() -> void:
+	if state == State.WIN:
+		return  # already winning — the fade is running
 	state = State.WIN
 	_speed = 0.0
 	_prompt.hide()
@@ -189,6 +194,25 @@ func _start_win() -> void:
 	GameState.sim_running = false
 	GameState.set_process(false)
 	GameState.unlock_mode(ModeManager.Mode.PARADISE)
+	var fade := CanvasLayer.new()
+	fade.name = "WinFade"
+	fade.layer = 100
+	var rect := ColorRect.new()
+	rect.color = Color(0, 0, 0, 0)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.add_child(rect)
+	get_tree().root.add_child(fade)
+	var tw := fade.create_tween()
+	tw.tween_property(rect, "color:a", 1.0, fade_seconds)
+	tw.tween_callback(_open_win_screen)
+
+
+## The fade finished: open the YOU WIN screen and drop the fade layer
+## (the screen's own black background takes over seamlessly).
+func _open_win_screen() -> void:
+	var fade := get_tree().root.get_node_or_null("WinFade")
+	if fade != null:
+		fade.queue_free()
 	var win = load("res://scripts/win_screen.gd").new()
 	get_tree().root.add_child(win)
 	win.setup(self)

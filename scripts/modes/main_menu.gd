@@ -288,7 +288,8 @@ func _make_how_panel() -> CanvasLayer:
 		"",
 		"WINNING: in 💞 Oxytocin Mode, buy the red Kia ($500,",
 		"Oxytocin laptop 📦 AMAZON tab) and drive it to the end of",
-		"the road. YOU WIN — and 🌴 Paradise Mode unlocks.",
+		"the road. The screen fades to black, then YOU WIN —",
+		"and 🌴 Paradise Mode unlocks.",
 		"",
 		"Press H or Esc to close this.",
 	]

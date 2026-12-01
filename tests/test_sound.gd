@@ -5,6 +5,8 @@ extends SceneTree
 ##    wired and the files exist, NOT that a speaker makes noise)
 ##  - unknown sound names warn and no-op instead of crashing
 ##  - the engine loop starts/stops and takes a pitch
+##  - the default background music (Simple and Clean) plays from game start
+##    at -30 dB, yields to the Taylor Maher win song, and resumes after it
 ##  - footstep surfaces: wood inside the house, grass in the yard,
 ##    road east of the house (x >= 800)
 ##  - walking actually triggers steps (hold right, steps play)
@@ -72,6 +74,25 @@ func _run_tests() -> void:
 	SM.call("start_engine")  # second start is a no-op, not a second player
 	SM.call("stop_engine")
 	_check(not bool(SM.call("engine_running")), "sound: engine loop stops")
+
+	# --- Default background music: Simple and Clean, very low -------------------
+	_check(bool(SM.call("bgm_playing")), "bgm: Simple and Clean plays by default")
+	_check(absf(float(SM.BGM_DB) - -30.0) < 0.01,
+		"bgm: background music is -30 dB (well below the -18 dB SFX)")
+	SM.call("stop_bgm")
+	_check(not bool(SM.call("bgm_playing")), "bgm: stops")
+	SM.call("start_bgm")
+	_check(bool(SM.call("bgm_playing")), "bgm: starts again")
+	SM.call("start_bgm")  # second start is a no-op, not a second player
+	_check(bool(SM.call("bgm_playing")), "bgm: double start is a no-op")
+	# The win song yields the BGM, then the BGM comes back.
+	SM.call("play_music", "res://Sounds/Taylor Maher - usesuno.com.mp3")
+	_check(not bool(SM.call("bgm_playing")), "bgm: win song stops the BGM")
+	_check(bool(SM.call("music_playing")), "bgm: win song plays instead")
+	SM.call("stop_music")
+	SM.call("start_bgm")
+	_check(bool(SM.call("bgm_playing")), "bgm: resumes after the win song")
+	_check(not bool(SM.call("music_playing")), "bgm: win song is gone")
 
 	# --- Volumes are low by design ----------------------------------------------------
 	_check(absf(float(SM.BASE_DB) - -18.0) < 0.01,

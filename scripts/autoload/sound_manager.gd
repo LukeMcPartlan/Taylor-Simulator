@@ -9,6 +9,8 @@ extends Node
 ## Volumes are LOW by design: every one-shot plays at BASE_DB (-18 dB)
 ## plus a per-sound trim, on top of the Master bus volume that the options
 ## menu slider already controls (GameState.volume). One knob, no shouting.
+## The default background music (Simple and Clean) sits even lower, at
+## BGM_DB (-30 dB), and yields to the Taylor Maher win song.
 ##
 ## The manager also listens to GameState's signals so the big sim events
 ## (task procs/completions, day start/end, Luke talking, meter danger)
@@ -16,6 +18,10 @@ extends Node
 
 ## Base level for every one-shot. Quiet on purpose.
 const BASE_DB: float = -18.0
+## Default background music: Simple and Clean, looped from game start
+## (menu onward). Very low — well below the SFX.
+const BGM_PATH: String = "res://Sounds/Simple and Clean (Piano Version) ~ Kingdom Hearts ~ by Sam Yung.mp3"
+const BGM_DB: float = -30.0
 ## Per-sound trims (dB, added to BASE_DB). Negative = even quieter.
 const TRIMS: Dictionary = {
 	"baby_cry": -3.0,
@@ -75,10 +81,13 @@ var play_count: Dictionary = {}
 var _streams: Dictionary = {}
 var _engine: AudioStreamPlayer = null
 var _music: AudioStreamPlayer = null
+var _bgm: AudioStreamPlayer = null
 var _warned_at: Dictionary = {}
 
 
 func _ready() -> void:
+	# The default background music starts with the game (menu onward).
+	start_bgm()
 	# GameState is autoloaded before us, so its signals exist by now.
 	# (Connections are best-effort: if a signal is missing we just skip it.)
 	_connect("task_procced", _on_task_procced)
@@ -184,11 +193,17 @@ func engine_running() -> bool:
 	return _engine != null
 
 
-# --- Music (win screen) ---------------------------------------------------------
+# --- Music ------------------------------------------------------------------
+# Two music players: _bgm is the default background music (Simple and
+# Clean, looping, very low), _music is a one-off track (the Taylor Maher
+# win song). Only one plays at a time — starting the win song stops the
+# BGM, and the win screen's exits start the BGM again.
 
 func play_music(path: String) -> void:
 	## One music track at a time, low like everything else. The win screen
-	## is the only caller (Taylor Maher); nothing else plays music.
+	## is the only caller (Taylor Maher); nothing else plays music. The
+	## background music stops so the win song is the music.
+	stop_bgm()
 	stop_music()
 	var stream: AudioStream = load(path)
 	if stream == null:
@@ -210,6 +225,37 @@ func stop_music() -> void:
 
 func music_playing() -> bool:
 	return _music != null and _music.playing
+
+
+## The default background music: Simple and Clean, looped, very low
+## (-30 dB). Starts with the game and plays everywhere except the win
+## screen, which stops it for the Taylor Maher song.
+func start_bgm() -> void:
+	if _bgm != null:
+		return
+	var stream: AudioStream = load(BGM_PATH)
+	if stream == null:
+		push_warning("SoundManager: could not load BGM %s" % BGM_PATH)
+		return
+	var mp3 := stream as AudioStreamMP3
+	if mp3 != null:
+		mp3.loop = true
+	_bgm = AudioStreamPlayer.new()
+	_bgm.stream = stream
+	_bgm.volume_db = BGM_DB
+	add_child(_bgm)
+	_bgm.play()
+
+
+func stop_bgm() -> void:
+	if _bgm != null:
+		_bgm.stop()
+		_bgm.queue_free()
+		_bgm = null
+
+
+func bgm_playing() -> bool:
+	return _bgm != null and _bgm.playing
 
 
 # --- GameState event hooks -------------------------------------------------------
