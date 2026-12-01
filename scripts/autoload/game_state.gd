@@ -61,6 +61,9 @@ signal task_procced(task_id: String)
 ## The HUD shows the overlay with this title/stats instead of the normal
 ## day-over panel.
 signal run_ended(title: String, stats: String, restart_kind: String)
+## Emitted when the red Kia is bought at the oxytocin laptop. The KiaCar
+## node listens so a mid-run purchase reveals the car on the spot.
+signal kia_purchased
 
 # --- Tuning (base defaults; modes override via hooks) -----------------------
 const SECONDS_PER_GAME_HOUR: float = 15.0
@@ -191,10 +194,16 @@ var volume: float = 1.0
 ## the practice laptop; every other mode is locked for now. Persisted in the
 ## bank file alongside savings.
 var unlocked_modes: Array = []
+## The red Kia Soul: bought ONCE for $500 at the oxytocin laptop, then yours
+## forever (persisted in the bank file). Until it's bought the car doesn't
+## exist — no car in any mode, and no driving in Oxytocin Mode either.
+var kia_owned: bool = false
 
 
-## PRACTICE is the front door (always unlocked). CLASSIC and DOPAMINE unlock
-## once bought in the practice store. Everything else is locked for now.
+## PRACTICE is the front door (always unlocked). CLASSIC, DOPAMINE and
+## OXYTOCIN unlock once bought in the previous mode's laptop store; PARADISE
+## unlocks only by winning Oxytocin Mode (drive the Kia to the end of the
+## road). Everything else is locked.
 func is_mode_unlocked(mode: int) -> bool:
 	if mode == ModeManager.Mode.PRACTICE:
 		return true
@@ -204,6 +213,8 @@ func is_mode_unlocked(mode: int) -> bool:
 		return mode in unlocked_modes
 	if mode == ModeManager.Mode.OXYTOCIN:
 		return mode in unlocked_modes
+	if mode == ModeManager.Mode.PARADISE:
+		return mode in unlocked_modes
 	return false
 
 
@@ -212,6 +223,15 @@ func unlock_mode(mode: int) -> void:
 		return
 	unlocked_modes.append(mode)
 	save_bank()
+
+
+## The Kia purchase: sets ownership, persists it, and tells the car node
+## (which may already be in the scene, hidden) to reveal itself.
+func set_kia_owned(v: bool) -> void:
+	kia_owned = v
+	save_bank()
+	if v:
+		kia_purchased.emit()
 ## Base serotonin cap. Collectible upgrades (raquaza, kh_boxset) raise it.
 const BASE_SEROTONIN_CAP := 200.0
 const _UPGRADE_DEFS = preload("res://scripts/upgrade_defs.gd")
@@ -870,6 +890,7 @@ func save_bank() -> void:
 	cfg.set_value("bank", "permanent_upgrades", permanent_upgrades)
 	cfg.set_value("bank", "birds_found", birds_found)
 	cfg.set_value("unlocks", "modes", unlocked_modes)
+	cfg.set_value("unlocks", "kia_owned", kia_owned)
 	cfg.set_value("settings", "volume", volume)
 	cfg.save(SAVINGS_PATH)
 
@@ -888,6 +909,7 @@ func load_bank() -> void:
 	var m: Variant = cfg.get_value("unlocks", "modes", [])
 	if m is Array:
 		unlocked_modes = m
+	kia_owned = bool(cfg.get_value("unlocks", "kia_owned", false))
 	set_volume(float(cfg.get_value("settings", "volume", 1.0)))
 
 
@@ -911,6 +933,7 @@ func clear_all_save_data() -> void:
 	permanent_upgrades = {}
 	birds_found = []
 	unlocked_modes = []  # practice is always unlocked; classic re-locks
+	kia_owned = false  # the car re-locks too — buy it again in Oxytocin Mode
 	# Note: no save_bank() here — the files stay deleted until the next save.
 	# In-memory state is already reset, and load_bank() tolerates missing files.
 

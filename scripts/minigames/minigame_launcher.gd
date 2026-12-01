@@ -129,6 +129,9 @@ func _deferred_start() -> void:
 func _on_game_finished(success: bool) -> void:
 	var cb := _callback
 	_callback = Callable()
+	# Every minigame result gets its sound here — the one place all games
+	# (chores, fun, FakeTok) report back through.
+	SoundManager.play("minigame_win" if success else "minigame_lose")
 	if _game != null:
 		_game.queue_free()
 		_game = null

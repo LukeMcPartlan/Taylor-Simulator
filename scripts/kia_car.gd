@@ -2,14 +2,20 @@ extends Node2D
 ## The red Kia Soul — Taylor's car, parked on the right side of the house.
 ## Walk up, press E, and you ARE the Kia: A/D (or arrow keys) drives it
 ## along the road. The wheels spin while it moves. Reach the end of the
-## road and the "pole class" cutscene plays, then Taylor teleports home.
+## road and the "YOU WIN" screen plays, then Paradise Mode unlocks.
+##
+## The car only EXISTS in Oxytocin Mode, and only after Taylor buys it for
+## $500 at the oxytocin laptop. Until then the node hides itself and ignores
+## input. In every other mode there is no car at all. (The old "pole class"
+## cutscene is kept intact — _start_cutscene() still works — but the road
+## end now means winning, not pole class.)
 ##
 ## The car is a plain Node2D (no physics body): it drives on the road at a
 ## fixed height, so it just moves in x. While driving, Taylor is hidden and
 ## her physics is off — but her position tracks the car, because the
 ## Camera2D is her child and has to follow the drive.
 
-enum State { PARKED, DRIVING, CUTSCENE }
+enum State { PARKED, DRIVING, CUTSCENE, WIN }
 
 const PARK_POS := Vector2(880, -148)
 const ROAD_START_X := 840.0   # road left end (world x 832, just right of the house)
@@ -24,6 +30,10 @@ var _speed := 0.0
 var _player: Node2D = null
 var _player_near := false
 var _prompt: Label
+## True only in Oxytocin Mode once the Kia has been bought. Until then the
+## car is hidden and inert — it does not exist yet.
+var _available := false
+var _area: Area2D
 
 @onready var _body: Sprite2D = $Body
 @onready var _wheel_f: Sprite2D = $WheelFront
@@ -32,6 +42,14 @@ var _prompt: Label
 
 func _ready() -> void:
 	add_to_group("kia_car")
+	# The car only exists in Oxytocin Mode after the $500 purchase. In any
+	# other mode — or before the purchase — hide it and stay inert. A
+	# mid-run purchase reveals it through the kia_purchased signal.
+	_available = ModeManager.current_mode == ModeManager.Mode.OXYTOCIN \
+		and GameState.kia_owned
+	GameState.kia_purchased.connect(_on_kia_purchased)
+	if not _available:
+		hide()
 	# Interact zone: an Area2D that notices Taylor walking up.
 	var area := Area2D.new()
 	area.name = "InteractArea"
@@ -41,6 +59,7 @@ func _ready() -> void:
 	shape.shape = circle
 	area.add_child(shape)
 	add_child(area)
+	_area = area
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
 	# Prompt label, above the car.
@@ -52,6 +71,28 @@ func _ready() -> void:
 	_prompt.modulate = Color(1, 1, 0.6)
 	_prompt.hide()
 	add_child(_prompt)
+
+
+## The Kia was just bought at the laptop: reveal the car (Oxytocin only).
+## If Taylor is already standing in the interact zone, the prompt appears
+## right away — no need to walk out and back in.
+func _on_kia_purchased() -> void:
+	if ModeManager.current_mode != ModeManager.Mode.OXYTOCIN:
+		return
+	_available = true
+	show()
+	if _area != null:
+		for body in _area.get_overlapping_bodies():
+			if body.is_in_group("player"):
+				_player_near = true
+				_prompt.text = "E — Drive the Kia"
+				_prompt.show()
+				return
+
+
+## True when the car exists and can be driven (Oxytocin Mode + purchased).
+func is_available() -> bool:
+	return _available
 
 
 func _physics_process(delta: float) -> void:
@@ -79,14 +120,18 @@ func _drive(delta: float, direction: float) -> void:
 	var spin: float = _speed * delta / WHEEL_RADIUS
 	_wheel_f.rotation += spin
 	_wheel_r.rotation += spin
+	# The engine hum follows the speed.
+	SoundManager.set_engine_pitch(0.8 + absf(_speed) / MAX_SPEED * 0.7)
 	# Taylor rides along invisibly so the camera follows the drive.
 	if _player != null:
 		_player.global_position = global_position
 	if position.x >= ROAD_END_X:
-		_start_cutscene()
+		_start_win()
 
 
 func _input(event: InputEvent) -> void:
+	if not _available:
+		return
 	if state != State.PARKED or not _player_near:
 		return
 	if not (event is InputEventKey):
@@ -104,6 +149,8 @@ func _input(event: InputEvent) -> void:
 
 ## Swap the player into the car. Public so tests can drive it directly.
 func enter_driving() -> void:
+	if not _available:
+		return
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 	if _player == null:
 		return
@@ -116,21 +163,41 @@ func enter_driving() -> void:
 	_body.flip_h = true  # face right: the road end is that way
 	_prompt.text = "A / D — drive! Reach the end of the road"
 	_prompt.show()
+	SoundManager.play("car_start")
+	SoundManager.start_engine()
 
 
 func _start_cutscene() -> void:
 	state = State.CUTSCENE
 	_speed = 0.0
 	_prompt.hide()
+	SoundManager.stop_engine()
 	var cut = load("res://scenes/pole_class.tscn").instantiate()
 	get_tree().root.add_child(cut)
 	await cut.finished
 	_teleport_home()
 
 
+## The road end, driving the purchased car: YOU WIN. Freeze the sim, unlock
+## Paradise Mode (persisted), and open the win screen. The car waits in
+## WIN state until the player picks Play Again or Main Menu on the screen.
+func _start_win() -> void:
+	state = State.WIN
+	_speed = 0.0
+	_prompt.hide()
+	SoundManager.stop_engine()
+	GameState.sim_running = false
+	GameState.set_process(false)
+	GameState.unlock_mode(ModeManager.Mode.PARADISE)
+	var win = load("res://scripts/win_screen.gd").new()
+	get_tree().root.add_child(win)
+	win.setup(self)
+
+
 ## Cutscene over: Taylor teleports home, the car resets to its parking spot.
 ## Public so tests can run the round trip without waiting on the cutscene.
 func _teleport_home() -> void:
+	SoundManager.stop_engine()
 	if _player != null:
 		var marker = get_node_or_null("../Spawns/default") as Node2D
 		if marker != null:
@@ -150,6 +217,8 @@ func _teleport_home() -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
+	if not _available:
+		return
 	if body.is_in_group("player"):
 		_player_near = true
 		if state == State.PARKED:

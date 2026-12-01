@@ -1,5 +1,5 @@
 extends Node
-## ModeManager — picks which of the 4 Taylor Simulator game modes is active.
+## ModeManager — picks which of the 5 Taylor Simulator game modes is active.
 ##
 ## This is an Autoload singleton (registered in project.godot BEFORE GameState,
 ## so GameState can read the chosen mode in its own _ready()). The main menu
@@ -13,7 +13,7 @@ extends Node
 ## nothing, so it behaves exactly like the original game.
 
 ## Mode IDs are persisted in save files — never reuse or shift them.
-enum Mode { CLASSIC = 0, PRACTICE = 5, DOPAMINE = 6, OXYTOCIN = 7 }
+enum Mode { CLASSIC = 0, PRACTICE = 5, DOPAMINE = 6, OXYTOCIN = 7, PARADISE = 8 }
 
 ## The mode currently selected. The main menu sets this before loading Main.
 var current_mode: int = Mode.CLASSIC
@@ -23,6 +23,7 @@ const MODE_SCRIPT_PATHS: Dictionary = {
 	Mode.PRACTICE: "res://scripts/modes/mode_practice.gd",
 	Mode.DOPAMINE: "res://scripts/modes/mode_dopamine.gd",
 	Mode.OXYTOCIN: "res://scripts/modes/mode_oxytocin.gd",
+	Mode.PARADISE: "res://scripts/modes/mode_paradise.gd",
 }
 
 ## Display data for the main menu cards (in selection order). PRACTICE is
@@ -52,6 +53,12 @@ const MODE_CARDS: Array = [
 		"desc": "Cortisol Mode with an oxytocin meter. Press Q near Luke to teleport him to a chore (-10 oxytocin); talking to him gives +10. Day ends at 0 or 100.",
 		"locked_desc": "Locked — buy it for $500 at the dopamine laptop (📦 AMAZON tab).",
 	},
+	{
+		"mode": Mode.PARADISE,
+		"name": "🌴 Paradise Mode",
+		"desc": "The open road, hobbies, exploring — the reward for winning Oxytocin Mode. (Paradise gameplay is still being built; for now it plays like Cortisol Mode.)",
+		"locked_desc": "Locked — WIN Oxytocin Mode: buy the red Kia for $500 at the oxytocin laptop (📦 AMAZON tab) and drive it to the end of the road.",
+	},
 ]
 
 
@@ -77,6 +84,8 @@ func mode_name() -> String:
 			return "Dopamine"
 		Mode.OXYTOCIN:
 			return "Oxytocin"
+		Mode.PARADISE:
+			return "Paradise"
 	return "Cortisol"
 
 

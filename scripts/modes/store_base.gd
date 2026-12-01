@@ -158,9 +158,12 @@ func _open_menu() -> void:
 	_refresh_menu()
 	_menu_layer.show()
 	_menu_open = true
+	SoundManager.play("ui_click")
 
 
 func _close_menu() -> void:
+	if _menu_open:
+		SoundManager.play("ui_click")
 	_menu_layer.hide()
 	_menu_open = false
 	_update_prompt()
@@ -170,6 +173,7 @@ func _buy_number(number: int) -> void:
 	for row in _rows:
 		if int(row["number"]) == number:
 			var res: Dictionary = buy_row(String(row["kind"]), String(row["id"]))
+			SoundManager.play("purchase" if bool(res.get("ok", false)) else "deny")
 			_status_label.text = String(res.get("msg", ""))
 			_status_label.modulate = Color(0.5, 1.0, 0.6) if bool(res.get("ok", false)) \
 				else Color(1.0, 0.6, 0.3)

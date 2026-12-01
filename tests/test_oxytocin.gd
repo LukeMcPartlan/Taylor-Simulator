@@ -7,7 +7,7 @@ extends SceneTree
 ##  - chore duty does nothing outside Oxytocin Mode
 ##  - day ends at oxytocin 0 ("oxytocin_zero") or 100 ("oxytocin_max")
 ##  - menu card exists (locked $500); dopamine store sells the unlock;
-##    oxytocin store sells products only
+##    oxytocin store sells the 6 products + the Kia ($500, no mode unlock)
 ##  - oxytocin's bird is the pigeon
 ##
 ## Run: godot --headless --script tests/test_oxytocin.gd
@@ -138,13 +138,32 @@ func _run_tests() -> void:
 	_check(luke.global_position.distance_to(pos_before) > 10.0,
 		"Luke teleported to the chore station")
 
-	# --- Oxytocin store: products only, no unlock row --------------------------
+	# --- Oxytocin store: products + the Kia, no mode unlock ---------------------
 	var oxy_store = load("res://scripts/modes/store_oxytocin.gd").new()
 	root.add_child(oxy_store)
 	var oxy_rows: Array = oxy_store.get_rows()
 	var oxy_unlocks := oxy_rows.filter(func(r): return String(r.get("kind", "")) == "unlock")
 	_check(oxy_unlocks.is_empty(), "oxytocin store sells no mode unlock")
-	_check(oxy_rows.size() == 6, "oxytocin store has the 6-product catalog")
+	_check(oxy_rows.size() == 7, "oxytocin store has the 6-product catalog + the Kia")
+	var kia_row: Dictionary = {}
+	for r in oxy_rows:
+		if String(r.get("kind", "")) == "kia" and String(r.get("id", "")) == "kia":
+			kia_row = r
+	_check(not kia_row.is_empty(), "oxytocin store sells the Kia")
+	_check(String(kia_row.get("price", "")).find("500") >= 0,
+		"Kia costs $500")
+	# Buying the Kia: dollars spent, kia_owned set, second buy refused.
+	gs.set("dollars", 1000.0)
+	var kia_res: Dictionary = oxy_store.buy_row("kia", "kia")
+	_check(bool(kia_res.get("ok", false)), "buying the Kia works")
+	_check(bool(gs.get("kia_owned")), "Kia owned after purchase")
+	_check(absf(float(gs.get("dollars")) - 500.0) < 0.01,
+		"Kia purchase spends $500")
+	var kia_again: Dictionary = oxy_store.buy_row("kia", "kia")
+	_check(not bool(kia_again.get("ok", false)),
+		"can't buy the Kia twice")
+	# Clean up the purchase so other test runs start unbought.
+	gs.set_kia_owned(false)
 	oxy_store.queue_free()
 
 	# --- Dopamine store sells the oxytocin unlock ------------------------------

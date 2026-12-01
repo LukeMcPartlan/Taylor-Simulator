@@ -244,6 +244,7 @@ func _do_work(verdict: String) -> void:
 		return
 	GameState.add_serotonin(-WORK_SEROTONIN_COST)
 	GameState.add_dollars(WORK_DOLLAR_PAY)
+	SoundManager.play("purchase")  # cha-ching: another $10 earned
 	var who := String(_email.get("from", "staff"))
 	GameState.say("TAYLOR", "%s. %s. +$10." % [verdict, who])
 	_status_label.text = "%s %s — -$10 serotonin, +$10." % [verdict, who]

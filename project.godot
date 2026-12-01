@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 ModeManager="*res://scripts/modes/mode_manager.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 MinigameLauncher="*res://scripts/minigames/minigame_launcher.gd"
+SoundManager="*res://scripts/autoload/sound_manager.gd"
 
 [display]
 

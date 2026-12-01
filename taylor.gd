@@ -33,6 +33,13 @@ func _charged_jump_velocity(charge: float) -> float:
 
 var _jump_charge: float = 0.0
 var _was_jump_held: bool = false
+## Footsteps: distance walked since the last step, and which variant plays
+## next (alternating left/right so it never sounds like a metronome).
+var _step_accum: float = 0.0
+var _step_variant: int = 0
+const STEP_DISTANCE: float = 110.0
+var _tile_layer: TileMapLayer = null
+var _bg_layer: TileMapLayer = null
 
 
 func _physics_process(delta: float) -> void:
@@ -78,3 +85,70 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	_tick_footsteps(delta)
+
+
+## Footsteps: every STEP_DISTANCE px walked on the floor plays one step,
+## with the sound for the surface under Taylor's feet — wood inside the
+## house, grass outside, road east of the house (x >= 800, the road
+## corridor). Tile sources in the Physics layer: 1 = grass sheet,
+## 2/5 = house tiles (wood), 6 = road tiles, 7 = trees.
+func _tick_footsteps(delta: float) -> void:
+	if not is_on_floor() or absf(velocity.x) < 10.0:
+		return
+	_step_accum += absf(velocity.x) * delta
+	if _step_accum < STEP_DISTANCE:
+		return
+	_step_accum = 0.0
+	_step_variant = 1 - _step_variant
+	SoundManager.play("step_%s_%d" % [_surface_at_feet(), _step_variant + 1])
+
+
+func _surface_at_feet() -> String:
+	# The road corridor east of the house is road, whatever the tiles say
+	# (no road tiles are painted on this branch — the car drives a logical
+	# road, and walking its ground path should sound like road too).
+	if global_position.x >= 800.0:
+		return "road"
+	# The floor itself: road tiles (6) or house tiles (2/5) at the feet.
+	# (On this branch the ground floor is the grass terrain almost
+	# everywhere, so the feet check rarely decides — the wall check below
+	# does the real work.)
+	var layer := _physics_layer()
+	if layer != null:
+		var feet: Vector2i = layer.local_to_map(
+			layer.to_local(global_position + Vector2(0, 18)))
+		match layer.get_cell_source_id(feet):
+			6:
+				return "road"
+			2, 5:
+				return "wood"
+	# Inside a house: the Background layer carries the house walls and roof
+	# (sources 2/5) in the four tiles above Taylor's head. Outside there's
+	# sky (or trees) up there. (One edge case: the crib at the main house's
+	# west edge has a tree painted behind it, so it reads as grass.)
+	var bg := _background_layer()
+	if bg != null:
+		for d in [32.0, 64.0, 96.0, 128.0]:
+			var cell: Vector2i = bg.local_to_map(
+				bg.to_local(global_position + Vector2(0, -d)))
+			var src := bg.get_cell_source_id(cell)
+			if src == 2 or src == 5:
+				return "wood"
+	return "grass"
+
+
+func _physics_layer() -> TileMapLayer:
+	if _tile_layer == null:
+		var parent := get_parent()
+		if parent != null:
+			_tile_layer = parent.get_node_or_null("Physics Layer/Physics")
+	return _tile_layer
+
+
+func _background_layer() -> TileMapLayer:
+	if _bg_layer == null:
+		var parent := get_parent()
+		if parent != null:
+			_bg_layer = parent.get_node_or_null("Physics Layer/Background")
+	return _bg_layer

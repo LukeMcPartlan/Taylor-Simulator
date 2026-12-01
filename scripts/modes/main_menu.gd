@@ -286,6 +286,10 @@ func _make_how_panel() -> CanvasLayer:
 		"then 📱 Dopamine ($500, Cortisol laptop 📦 AMAZON tab),",
 		"then 💞 Oxytocin ($500, Dopamine laptop 📦 AMAZON tab).",
 		"",
+		"WINNING: in 💞 Oxytocin Mode, buy the red Kia ($500,",
+		"Oxytocin laptop 📦 AMAZON tab) and drive it to the end of",
+		"the road. YOU WIN — and 🌴 Paradise Mode unlocks.",
+		"",
 		"Press H or Esc to close this.",
 	]
 	for line in lines:
@@ -309,6 +313,7 @@ func _on_card_gui_input(event: InputEvent, mode: int) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			SoundManager.play("ui_click")
 			_start_mode(mode)
 
 
@@ -372,6 +377,7 @@ func _next_unlocked(from: int, dir: int) -> int:
 func _toggle_how() -> void:
 	_how_visible = not _how_visible
 	_how_layer.visible = _how_visible
+	SoundManager.play("ui_click")
 
 
 # --- Savings account ----------------------------------------------------------
@@ -385,6 +391,7 @@ func _toggle_bank() -> void:
 	if _bank_visible:
 		_refresh_bank()
 	_bank_layer.visible = _bank_visible
+	SoundManager.play("ui_click")
 
 
 ## Save wipe: first tap arms the button, second tap wipes everything and
@@ -400,7 +407,8 @@ func _on_wipe_pressed() -> void:
 
 
 func _buy_permanent(id: String) -> void:
-	GameState.buy_permanent_upgrade(id)
+	var res: Dictionary = GameState.buy_permanent_upgrade(id)
+	SoundManager.play("purchase" if bool(res.get("ok", false)) else "deny")
 	_refresh_bank()
 
 

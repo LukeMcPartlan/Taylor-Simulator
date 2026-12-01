@@ -185,6 +185,7 @@ func _on_phone_pressed() -> void:
 	## The phone opens the FakeTok swipe minigame; winning it tops up dopamine.
 	if MinigameLauncher.is_open():
 		return
+	SoundManager.play("ui_click")
 	MinigameLauncher.open("phone", _on_phone_game_done)
 
 

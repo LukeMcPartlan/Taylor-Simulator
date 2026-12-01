@@ -82,6 +82,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not GameState.collect_bird(bird_id):
 		return
 	_active_today = false
+	SoundManager.play("bird_touch")
 	var world := get_parent()
 	if world != null and world.has_method("spawn_float_text"):
 		world.spawn_float_text(global_position + Vector2(0, -60),
