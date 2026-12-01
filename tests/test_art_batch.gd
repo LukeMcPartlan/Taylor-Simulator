@@ -94,6 +94,16 @@ func _run_tests() -> void:
 	_check(luke_spr != null, "luke: has a walk sprite")
 	_check(luke_spr != null and luke_spr.scale == Vector2(1, 1),
 		"luke: sprite scale 1, same size as Taylor")
+	var chris = load("res://scripts/chris.gd").new()
+	get_root().add_child(chris)
+	await process_frame
+	var chris_spr: AnimatedSprite2D = null
+	for c in chris.get_children():
+		if c is AnimatedSprite2D:
+			chris_spr = c
+	_check(chris_spr != null, "chris: has a walk sprite")
+	_check(chris_spr != null and chris_spr.scale == Vector2(1, 1),
+		"chris: sprite scale 1, same size as everyone else")
 	# Cot is still the kids bed; desk still in Taylor's room.
 	var cot = decor.get_node_or_null("cot") as Sprite2D
 	_check(cot != null and cot.position == Vector2(200, 32),
@@ -103,6 +113,7 @@ func _run_tests() -> void:
 		"desk: still in Taylor's room with the laptop")
 
 	# TileSet sources + painted cells.
+	var phys: TileMapLayer = main.get_node("Physics Layer/Physics")
 	var bg: TileMapLayer = null
 	for child in main.get_node("Physics Layer").get_children():
 		if child is TileMapLayer and child.name == "Background":
@@ -112,15 +123,41 @@ func _run_tests() -> void:
 		var ts: TileSet = bg.tile_set
 		_check(ts.has_source(6), "tileset: road source 6 exists")
 		_check(ts.has_source(7), "tileset: tree source 7 exists")
+		_check(ts.has_source(8), "tileset: city source 8 exists")
+		# Road: 50 tiles on the PHYSICS layer at row -3, starting just
+		# right of the house (x=26) — never into the house, never on the
+		# Background layer anymore.
 		var road_ok := true
-		for x in range(8, 43):
-			if bg.get_cell_source_id(Vector2i(x, -4)) != 6:
+		for x in range(26, 76):
+			if phys.get_cell_source_id(Vector2i(x, -3)) != 6:
 				road_ok = false
-		_check(road_ok, "road: painted x=8..42 at y=-4 under the Kia")
+		_check(road_ok, "road: 50 tiles on Physics at row -3, x=26..75")
+		var road_on_bg := false
+		for cell in bg.get_used_cells():
+			if bg.get_cell_source_id(cell) == 6:
+				road_on_bg = true
+		_check(not road_on_bg, "road: no road tiles left on Background")
+		_check(phys.get_cell_source_id(Vector2i(25, -3)) != 6,
+			"road: does not extend into the house (x=25 is not road)")
+		_check(phys.get_cell_source_id(Vector2i(8, -3)) != 6,
+			"road: old house-side stretch is gone")
+		# The road tiles carry full-square collision (they ARE the ground).
+		var road_src = ts.get_source(6) as TileSetAtlasSource
+		_check(road_src.get_tile_data(Vector2i(0, 0), 0).get_collision_polygons_count(0) > 0,
+			"road: tiles have collision (solid ground)")
 		_check(bg.get_cell_source_id(Vector2i(45, -4)) == 7,
 			"tree: trunk right of the Kia at (45, -4)")
 		_check(bg.get_cell_source_id(Vector2i(-3, -4)) == 7,
 			"tree: trunk left of the house at (-3, -4)")
+		# Small city at the end of the road (x=76..82, on the ground).
+		_check(bg.get_cell_source_id(Vector2i(76, -4)) == 8,
+			"city: building base at the road end (76, -4)")
+		_check(bg.get_cell_source_id(Vector2i(76, -6)) == 8,
+			"city: 3-story building rises at the road end")
+		_check(bg.get_cell_source_id(Vector2i(78, -4)) == 8,
+			"city: shop at the road end (78, -4)")
+		_check(bg.get_cell_source_id(Vector2i(82, -4)) == 8,
+			"city: last building at (82, -4)")
 
 	# --- Verdict ---
 	print("checks: %d  failures: %d" % [_checks, _failures.size()])

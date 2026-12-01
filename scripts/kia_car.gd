@@ -12,8 +12,8 @@ extends Node2D
 enum State { PARKED, DRIVING, CUTSCENE }
 
 const PARK_POS := Vector2(880, -148)
-const ROAD_START_X := 260.0   # road left end (world x 256)
-const ROAD_END_X := 1300.0    # road right end (world x 1344); cutscene here
+const ROAD_START_X := 840.0   # road left end (world x 832, just right of the house)
+const ROAD_END_X := 2400.0    # road right end (world x 2400), at the small city
 const MAX_SPEED := 320.0
 const ACCEL := 700.0
 const WHEEL_RADIUS := 10.0
