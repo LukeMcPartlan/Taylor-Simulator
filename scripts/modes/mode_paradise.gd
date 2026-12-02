@@ -16,7 +16,7 @@ func mode_id() -> int:
 
 
 func hud_tag() -> String:
-	return "🌴 PARADISE"
+	return "PARADISE"
 
 
 func cortisol_enabled() -> bool:

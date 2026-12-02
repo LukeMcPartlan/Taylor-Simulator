@@ -13,7 +13,7 @@ func mode_id() -> int:
 
 
 func hud_tag() -> String:
-	return "💞 OXYTOCIN"
+	return "OXYTOCIN"
 
 
 func dopamine_enabled() -> bool:

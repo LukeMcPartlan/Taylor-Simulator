@@ -113,7 +113,7 @@ func _ready() -> void:
 
 
 func store_title() -> String:
-	return "💻 LAPTOP"
+	return "LAPTOP"
 
 
 func show_title_label() -> bool:
@@ -178,7 +178,7 @@ func _product_rows(m: Node, defs: Array, start_number: int = 0) -> Array:
 			price = "$%d" % int(cost)
 			affordable = GameState.dollars >= cost
 		if pending > 0:
-			var pend_note := "📦 %d on the way" % pending
+			var pend_note := "%d on the way" % pending
 			status = (status + " · " + pend_note) if status != "" else pend_note
 		if perm_t > 0:
 			var perm_note := "PERM T%d" % perm_t
@@ -281,16 +281,16 @@ func _build_menu() -> void:
 	vbox.add_theme_constant_override("separation", 6)
 	margin.add_child(vbox)
 
-	vbox.add_child(_make_menu_label("💻 TAYLOR'S LAPTOP — E closes, clock keeps ticking",
+	vbox.add_child(_make_menu_label("TAYLOR'S LAPTOP — E closes, clock keeps ticking",
 		Color(0.55, 0.85, 1.0)))
 
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 12)
 	vbox.add_child(tabs)
-	_tab_work_btn = _make_tab_button("💼 WORK")
+	_tab_work_btn = _make_tab_button("WORK")
 	_tab_work_btn.pressed.connect(_switch_tab.bind("work"))
 	tabs.add_child(_tab_work_btn)
-	_tab_amazon_btn = _make_tab_button("📦 AMAZON")
+	_tab_amazon_btn = _make_tab_button("AMAZON")
 	_tab_amazon_btn.pressed.connect(_switch_tab.bind("amazon"))
 	tabs.add_child(_tab_amazon_btn)
 
@@ -307,10 +307,10 @@ func _build_menu() -> void:
 	var verdicts := HBoxContainer.new()
 	verdicts.add_theme_constant_override("separation", 16)
 	_work_panel.add_child(verdicts)
-	var fire := _make_tab_button("🔥 FIRE  (F)")
+	var fire := _make_tab_button("FIRE  (F)")
 	fire.pressed.connect(_do_work.bind("FIRED"))
 	verdicts.add_child(fire)
-	var hire := _make_tab_button("🤝 HIRE  (H)")
+	var hire := _make_tab_button("HIRE  (H)")
 	hire.pressed.connect(_do_work.bind("HIRED"))
 	verdicts.add_child(hire)
 

@@ -239,7 +239,7 @@ func _send_to_chore() -> void:
 	if best_id == "amazon_boxes":
 		var delivered: Array = GameState.deliver_pending_orders()
 		if not delivered.is_empty():
-			GameState.say("LUKE", "📦 Delivered %d order(s)!" % delivered.size())
+			GameState.say("LUKE", "Delivered %d order(s)!" % delivered.size())
 	var world := get_parent()
 	if world != null and world.has_method("spawn_done_text"):
 		world.call("spawn_done_text", global_position + Vector2(0, -110))

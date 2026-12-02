@@ -55,7 +55,7 @@ func _ready() -> void:
 	vbox.add_child(sub)
 
 	var unlocked := Label.new()
-	unlocked.text = "🌴 Paradise Mode unlocked!"
+	unlocked.text = "Paradise Mode unlocked!"
 	unlocked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	unlocked.add_theme_font_override("font", PIXEL_FONT)
 	unlocked.add_theme_font_size_override("font_size", 16)

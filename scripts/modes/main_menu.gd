@@ -43,6 +43,7 @@ var _bank_balance: Label
 var _bank_items: VBoxContainer
 var _bank_button: Button
 var _wipe_button: Button
+var _fullscreen_button: Button
 var _wipe_armed := false
 
 
@@ -119,13 +120,25 @@ func _build() -> void:
 
 	# Save wipe: two taps (arm, then confirm) — no popup, just the button.
 	_wipe_button = Button.new()
-	_wipe_button.text = "🗑 CLEAR SAVE DATA"
+	_wipe_button.text = "CLEAR SAVE DATA"
 	_wipe_button.add_theme_font_override("font", PIXEL_FONT)
 	_wipe_button.add_theme_font_size_override("font_size", 13)
 	_wipe_button.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
 	_wipe_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_wipe_button.pressed.connect(_on_wipe_pressed)
 	vbox.add_child(_wipe_button)
+
+	# Fullscreen toggle: same DisplayServer call as the HUD button. Plain
+	# text (no emoji) so it renders in the web build too.
+	_fullscreen_button = Button.new()
+	_fullscreen_button.text = "FULLSCREEN"
+	_fullscreen_button.add_theme_font_override("font", PIXEL_FONT)
+	_fullscreen_button.add_theme_font_size_override("font_size", 13)
+	_fullscreen_button.add_theme_color_override("font_color", Color(0.8, 0.8, 0.9))
+	_fullscreen_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_fullscreen_button.pressed.connect(_toggle_fullscreen)
+	vbox.add_child(_fullscreen_button)
+	_update_fullscreen_button()
 
 	var footer := Label.new()
 	footer.text = "↑↓ / click to choose · Enter to start · H for how to play · B for savings"
@@ -165,7 +178,7 @@ func _make_card(card_def: Dictionary) -> PanelContainer:
 	panel.add_child(vbox)
 
 	var name_label := Label.new()
-	name_label.text = ("🔒 " if locked else "") + String(card_def["name"])
+	name_label.text = ("" if locked else "") + String(card_def["name"])
 	name_label.add_theme_font_override("font", PIXEL_FONT)
 	name_label.add_theme_font_size_override("font_size", 16)
 	name_label.add_theme_color_override("font_color",
@@ -212,7 +225,7 @@ func _make_bird_collection() -> Control:
 		if GameState.bird_found(String(id)):
 			found += 1
 	var header := Label.new()
-	header.text = "🐦 BIRDS  %d/5 FOUND" % found
+	header.text = "BIRDS  %d/5 FOUND" % found
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	header.add_theme_font_override("font", PIXEL_FONT)
 	header.add_theme_font_size_override("font_size", 12)
@@ -300,7 +313,7 @@ func _make_how_panel() -> CanvasLayer:
 		"• CORTISOL (red): stress. Chores relieve it. Open tasks you",
 		"  ignore push it UP. Hit 100 and the day ends on the spot.",
 		"• DOPAMINE (purple): drains all day. Swipe TikToks on the",
-		"  phone (📱 button) to refill it. Hit 0 and the day ends.",
+		"  phone (Phone button) to refill it. Hit 0 and the day ends.",
 		"• OXYTOCIN (pink, Oxytocin Mode): starts at 50, drains like",
 		"  dopamine. Talk to Luke (E): +10. Send him to do a chore",
 		"  (Q near him): -10. Hits 0 or 100 and the day ends.",
@@ -327,15 +340,15 @@ func _make_how_panel() -> CanvasLayer:
 		"Lose and your orders stay queued. Leftover dollars become",
 		"SAVINGS at day end; press B on this menu for permanent upgrades.",
 		"",
-		"MODES: ☀️ Serotonin is the free sandbox front door.",
-		"Buy 😰 Cortisol ($500, Serotonin laptop 🔓 UNLOCK tab),",
-		"then 📱 Dopamine ($500, Cortisol laptop 📦 AMAZON tab),",
-		"then 💞 Oxytocin ($500, Dopamine laptop 📦 AMAZON tab).",
+		"MODES: Serotonin is the free sandbox front door.",
+		"Buy Cortisol ($500, Serotonin laptop UNLOCK tab),",
+		"then Dopamine ($500, Cortisol laptop AMAZON tab),",
+		"then Oxytocin ($500, Dopamine laptop AMAZON tab).",
 		"",
-		"WINNING: in 💞 Oxytocin Mode, buy the red Kia ($500,",
-		"Oxytocin laptop 📦 AMAZON tab) and drive it to the end of",
+		"WINNING: in Oxytocin Mode, buy the red Kia ($500,",
+		"Oxytocin laptop AMAZON tab) and drive it to the end of",
 		"the road. The screen fades to black, then YOU WIN —",
-		"and 🌴 Paradise Mode unlocks.",
+		"and Paradise Mode unlocks.",
 		"",
 		"Press H or Esc to close this.",
 	]
@@ -391,6 +404,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle_how()
 			KEY_B:
 				_toggle_bank()
+			KEY_F11:
+				_toggle_fullscreen()
 			KEY_ESCAPE:
 				if _how_visible:
 					_toggle_how()
@@ -430,7 +445,7 @@ func _toggle_how() -> void:
 # --- Savings account ----------------------------------------------------------
 
 func _bank_button_text() -> String:
-	return "💰 SAVINGS — $%d (B)" % int(GameState.savings)
+	return "SAVINGS — $%d (B)" % int(GameState.savings)
 
 
 func _toggle_bank() -> void:
@@ -443,10 +458,29 @@ func _toggle_bank() -> void:
 
 ## Save wipe: first tap arms the button, second tap wipes everything and
 ## rebuilds the menu (classic re-locks, birds/products reset).
+func _toggle_fullscreen() -> void:
+	## Same as the HUD button: on the web export this requests browser
+	## fullscreen on the game canvas.
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_update_fullscreen_button()
+
+
+func _update_fullscreen_button() -> void:
+	if _fullscreen_button == null:
+		return
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		_fullscreen_button.text = "WINDOWED"
+	else:
+		_fullscreen_button.text = "FULLSCREEN"
+
+
 func _on_wipe_pressed() -> void:
 	if not _wipe_armed:
 		_wipe_armed = true
-		_wipe_button.text = "⚠️ TAP AGAIN TO WIPE EVERYTHING"
+		_wipe_button.text = "TAP AGAIN TO WIPE EVERYTHING"
 		return
 	_wipe_armed = false
 	GameState.clear_all_save_data()

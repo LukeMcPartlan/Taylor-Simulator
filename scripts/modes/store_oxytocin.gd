@@ -22,9 +22,9 @@ func get_rows() -> Array:
 		return rows
 	rows.append({
 		"number": rows.size() + 1, "kind": "kia", "id": "kia",
-		"section": "📦 AMAZON",
+		"section": "AMAZON",
 		"name": "Red Kia Soul — your ticket out of here",
-		"desc": "Buy the car, drive it to the end of the road, and WIN. Yours forever once bought — but only in Oxytocin Mode. Winning unlocks 🌴 Paradise Mode.",
+		"desc": "Buy the car, drive it to the end of the road, and WIN. Yours forever once bought — but only in Oxytocin Mode. Winning unlocks Paradise Mode.",
 		"price": "$%d" % int(KIA_PRICE),
 		"status": "OWNED" if GameState.kia_owned else "",
 		"affordable": (not GameState.kia_owned) and GameState.dollars >= KIA_PRICE,
@@ -42,6 +42,6 @@ func buy_row(kind: String, id: String) -> Dictionary:
 			return {"ok": false, "msg": "Need $%d" % int(KIA_PRICE)}
 		GameState.add_dollars(-KIA_PRICE)
 		GameState.set_kia_owned(true)
-		GameState.say("TAYLOR", "The Kia is MINE! 🚗 Drive it to the end of the road!")
-		return {"ok": true, "msg": "🚗 KIA DELIVERED! Walk up and press E to drive. End of the road = YOU WIN."}
+		GameState.say("TAYLOR", "The Kia is MINE! Drive it to the end of the road!")
+		return {"ok": true, "msg": "KIA DELIVERED! Walk up and press E to drive. End of the road = YOU WIN."}
 	return super.buy_row(kind, id)

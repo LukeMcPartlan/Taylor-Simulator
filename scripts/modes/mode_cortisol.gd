@@ -66,7 +66,7 @@ func buy_run_upgrade(id: String) -> Dictionary:
 		return {"ok": false, "msg": "Need $%d" % int(cost)}
 	gs.add_dollars(-cost)
 	gs.call("queue_order", id)
-	return {"ok": true, "msg": "Ordered! 📦 Break down the Amazon boxes to get your %s." % String(tier_def["label"])}
+	return {"ok": true, "msg": "Ordered! Break down the Amazon boxes to get your %s." % String(tier_def["label"])}
 
 
 func deliver_order(id: String) -> int:

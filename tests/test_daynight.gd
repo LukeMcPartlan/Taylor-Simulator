@@ -77,10 +77,12 @@ func _run_tests() -> void:
 			"daynight: tint at %.0fh stays below 0.7 (a=%.2f)" % [h, DayNight.tint_for_hour(h).a])
 
 	# --- phase icons -----------------------------------------------------------
-	_check(DayNight.phase_icon_for_hour(6.5) == "🌅", "daynight: dawn icon at 6:30am")
-	_check(DayNight.phase_icon_for_hour(12.0) == "☀️", "daynight: day icon at noon")
-	_check(DayNight.phase_icon_for_hour(19.0) == "🌇", "daynight: sunset icon at 7pm")
-	_check(DayNight.phase_icon_for_hour(23.0) == "🌙", "daynight: night icon at 11pm")
+	# Plain text now, not emoji — the 🌅/☀️/🌇/🌙 glyphs don't exist in the
+	# web build's fonts, so they rendered blank on itch.io.
+	_check(DayNight.phase_icon_for_hour(6.5) == "DAWN", "daynight: dawn label at 6:30am")
+	_check(DayNight.phase_icon_for_hour(12.0) == "DAY", "daynight: day label at noon")
+	_check(DayNight.phase_icon_for_hour(19.0) == "DUSK", "daynight: dusk label at 7pm")
+	_check(DayNight.phase_icon_for_hour(23.0) == "NIGHT", "daynight: night label at 11pm")
 
 	# --- world node ------------------------------------------------------------
 	var MM = root.get_node("/root/ModeManager")
@@ -130,7 +132,7 @@ func _run_tests() -> void:
 		GS.emit_signal("clock_changed", GS.call("get_time_string"))
 		await _frames(2)
 		var clock_text: String = hud.get_node("ClockLabel").text
-		_check("🌇" in clock_text, "daynight: HUD clock shows sunset icon (%s)" % clock_text)
+		_check("DUSK" in clock_text, "daynight: HUD clock shows dusk label (%s)" % clock_text)
 		GS.set("time_hours", 6.0)
 
 	print("----")

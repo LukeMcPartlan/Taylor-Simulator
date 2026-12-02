@@ -78,14 +78,17 @@ func _preview_frames() -> Array:
 
 
 static func phase_icon_for_hour(h: float) -> String:
-	## Readability aid: one glanceable icon per phase for the HUD clock.
+	## Readability aid: one glanceable word per phase for the HUD clock.
+	## Plain text, not an emoji — the 🌅/☀️/🌇/🌙 glyphs don't exist in
+	## the web build's fonts (no system-font fallback in the browser),
+	## so they rendered blank on itch.io.
 	if h < 8.0:
-		return "🌅"
+		return "DAWN"
 	if h < 18.0:
-		return "☀️"
+		return "DAY"
 	if h < 20.0:
-		return "🌇"
-	return "🌙"
+		return "DUSK"
+	return "NIGHT"
 
 
 func _ready() -> void:

@@ -20,7 +20,7 @@ const _CORTISOL_IDS: Array = [
 
 
 func store_title() -> String:
-	return "💻 LAPTOP"
+	return "LAPTOP"
 
 
 func show_title_label() -> bool:
@@ -42,9 +42,9 @@ func get_rows() -> Array:
 	var rows: Array = [
 		{
 			"number": 1, "kind": "unlock", "id": "classic",
-			"section": "📦 AMAZON",
+			"section": "AMAZON",
 			"name": "Cortisol Mode — the full 16-hour day",
-			"desc": "Order 😰 Cortisol Mode from Amazon. Same-day delivery straight to the main menu. Forever.",
+			"desc": "Order Cortisol Mode from Amazon. Same-day delivery straight to the main menu. Forever.",
 			"price": "$%d" % int(CLASSIC_PRICE),
 			"status": "OWNED" if GameState.is_mode_unlocked(ModeManager.Mode.CLASSIC) else "",
 			"affordable": (not GameState.is_mode_unlocked(ModeManager.Mode.CLASSIC)) \
@@ -75,8 +75,8 @@ func _buy_classic_unlock() -> Dictionary:
 		return {"ok": false, "msg": "Need $%d" % int(CLASSIC_PRICE)}
 	GameState.add_dollars(-CLASSIC_PRICE)
 	GameState.unlock_mode(ModeManager.Mode.CLASSIC)
-	GameState.say("TAYLOR", "PACKAGE DELIVERED! 📦 Cortisol Mode is on the main menu!")
-	return {"ok": true, "msg": "📦 ORDER DELIVERED! ☀️ CLASSIC MODE UNLOCKED! Find it on the main menu."}
+	GameState.say("TAYLOR", "PACKAGE DELIVERED! Cortisol Mode is on the main menu!")
+	return {"ok": true, "msg": "ORDER DELIVERED! CLASSIC MODE UNLOCKED! Find it on the main menu."}
 
 
 func _mode() -> Node:
@@ -91,4 +91,4 @@ func _mode() -> Node:
 func _build_menu() -> void:
 	super._build_menu()
 	# The shop tab is an Amazon order page — unlock + the cortisol catalog.
-	_tab_amazon_btn.text = "📦 AMAZON"
+	_tab_amazon_btn.text = "AMAZON"

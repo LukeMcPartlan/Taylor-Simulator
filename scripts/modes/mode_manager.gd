@@ -32,32 +32,32 @@ const MODE_SCRIPT_PATHS: Dictionary = {
 const MODE_CARDS: Array = [
 	{
 		"mode": Mode.PRACTICE,
-		"name": "☀️ Serotonin Mode",
+		"name": "Serotonin Mode",
 		"desc": "The safe sandbox. All minigames open, zero cortisol, one bird to find. Earn serotonin, work the laptop for dollars, buy Cortisol Mode.",
 	},
 	{
 		"mode": Mode.CLASSIC,
-		"name": "😰 Cortisol Mode",
+		"name": "Cortisol Mode",
 		"desc": "Complete your tasks as fast as possible to keep your cortisol down and finish the day.",
 		"locked_desc": "Locked — buy it for $500 from the laptop in Serotonin Mode (🔓 UNLOCK tab).",
 	},
 	{
 		"mode": Mode.DOPAMINE,
-		"name": "📱 Dopamine Mode",
+		"name": "Dopamine Mode",
 		"desc": "Cortisol Mode, but dopamine drains 5x faster. The phone is life support — keep swiping or the day ends early.",
-		"locked_desc": "Locked — buy it for $500 at the cortisol laptop (📦 AMAZON tab).",
+		"locked_desc": "Locked — buy it for $500 at the cortisol laptop (AMAZON tab).",
 	},
 	{
 		"mode": Mode.OXYTOCIN,
-		"name": "💞 Oxytocin Mode",
+		"name": "Oxytocin Mode",
 		"desc": "Cortisol Mode with an oxytocin meter. Press Q near Luke to teleport him to a chore (-50 oxytocin); talking to him gives +10. Day ends at 0.",
-		"locked_desc": "Locked — buy it for $500 at the dopamine laptop (📦 AMAZON tab).",
+		"locked_desc": "Locked — buy it for $500 at the dopamine laptop (AMAZON tab).",
 	},
 	{
 		"mode": Mode.PARADISE,
-		"name": "🌴 Paradise Mode",
+		"name": "Paradise Mode",
 		"desc": "The open road, hobbies, exploring — the reward for winning Oxytocin Mode. Only serotonin and oxytocin here: no cortisol, no dopamine, no phone. (Paradise gameplay is still being built.)",
-		"locked_desc": "Locked — WIN Oxytocin Mode: buy the red Kia for $500 at the oxytocin laptop (📦 AMAZON tab) and drive it to the end of the road.",
+		"locked_desc": "Locked — WIN Oxytocin Mode: buy the red Kia for $500 at the oxytocin laptop (AMAZON tab) and drive it to the end of the road.",
 	},
 ]
 

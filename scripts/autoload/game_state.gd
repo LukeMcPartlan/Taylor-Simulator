@@ -240,7 +240,7 @@ var time_hours: float = DAY_START_HOUR
 var day_number: int = 0
 # Task dicts: {id, label, cortisol_relief, done, delegated, completed_by}.
 # `delegated` is true when someone other than Taylor did the work (Luke's
-# Q-key chore duty in Oxytocin Mode); the HUD shows those rows with 🔧.
+# Q-key chore duty in Oxytocin Mode); the HUD shows those rows with an orange L.
 var tasks: Array = []
 ## All known task defs: built-in TASK_DEFS plus anything added at runtime via
 ## register_task_def(). The proc scheduler only manages defs listed here;
@@ -1158,7 +1158,7 @@ func _end_day() -> void:
 			int(round(float(summary["avg_serotonin"]))), String(summary["rating"]),
 			int(swept),
 		]
-		end_run("🏁 7 DAYS COMPLETE", stats, "run")
+		end_run("7 DAYS COMPLETE", stats, "run")
 		return
 	day_ended.emit()
 

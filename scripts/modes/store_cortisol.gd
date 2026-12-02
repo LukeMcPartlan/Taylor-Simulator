@@ -43,9 +43,9 @@ func get_rows() -> Array:
 		var unlocked := GameState.is_mode_unlocked(ModeManager.Mode.DOPAMINE)
 		rows.append({
 			"number": rows.size() + 1, "kind": "unlock", "id": "dopamine",
-			"section": "📦 AMAZON",
+			"section": "AMAZON",
 			"name": "Dopamine Mode — cortisol rules, dopamine drains 5x",
-			"desc": "Order 📱 Dopamine Mode from Amazon. Same brutal chores, but the phone is life support. Forever.",
+			"desc": "Order Dopamine Mode from Amazon. Same brutal chores, but the phone is life support. Forever.",
 			"price": "$%d" % int(DOPAMINE_PRICE),
 			"status": "OWNED" if unlocked else "",
 			"affordable": (not unlocked) and GameState.dollars >= DOPAMINE_PRICE,
@@ -54,9 +54,9 @@ func get_rows() -> Array:
 		var o_unlocked := GameState.is_mode_unlocked(ModeManager.Mode.OXYTOCIN)
 		rows.append({
 			"number": rows.size() + 1, "kind": "unlock", "id": "oxytocin",
-			"section": "📦 AMAZON",
+			"section": "AMAZON",
 			"name": "Oxytocin Mode — send Luke to do your chores",
-			"desc": "Order 💞 Oxytocin Mode from Amazon. Press Q near Luke and he teleports to a chore and does it. Forever.",
+			"desc": "Order Oxytocin Mode from Amazon. Press Q near Luke and he teleports to a chore and does it. Forever.",
 			"price": "$%d" % int(OXYTOCIN_PRICE),
 			"status": "OWNED" if o_unlocked else "",
 			"affordable": (not o_unlocked) and GameState.dollars >= OXYTOCIN_PRICE,
@@ -74,8 +74,8 @@ func buy_row(kind: String, id: String) -> Dictionary:
 			return {"ok": false, "msg": "Need $%d" % int(DOPAMINE_PRICE)}
 		GameState.add_dollars(-DOPAMINE_PRICE)
 		GameState.unlock_mode(ModeManager.Mode.DOPAMINE)
-		GameState.say("TAYLOR", "PACKAGE DELIVERED! 📦 Dopamine Mode is on the main menu!")
-		return {"ok": true, "msg": "📦 ORDER DELIVERED! 📱 DOPAMINE MODE UNLOCKED! Find it on the main menu."}
+		GameState.say("TAYLOR", "PACKAGE DELIVERED! Dopamine Mode is on the main menu!")
+		return {"ok": true, "msg": "ORDER DELIVERED! DOPAMINE MODE UNLOCKED! Find it on the main menu."}
 	if kind == "unlock" and id == "oxytocin":
 		if _store_mode_id() != ModeManager.Mode.DOPAMINE:
 			return {"ok": false, "msg": "Click a tab, boss."}
@@ -85,6 +85,6 @@ func buy_row(kind: String, id: String) -> Dictionary:
 			return {"ok": false, "msg": "Need $%d" % int(OXYTOCIN_PRICE)}
 		GameState.add_dollars(-OXYTOCIN_PRICE)
 		GameState.unlock_mode(ModeManager.Mode.OXYTOCIN)
-		GameState.say("TAYLOR", "PACKAGE DELIVERED! 📦 Oxytocin Mode is on the main menu!")
-		return {"ok": true, "msg": "📦 ORDER DELIVERED! 💞 OXYTOCIN MODE UNLOCKED! Find it on the main menu."}
+		GameState.say("TAYLOR", "PACKAGE DELIVERED! Oxytocin Mode is on the main menu!")
+		return {"ok": true, "msg": "ORDER DELIVERED! OXYTOCIN MODE UNLOCKED! Find it on the main menu."}
 	return super.buy_row(kind, id)
