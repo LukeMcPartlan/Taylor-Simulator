@@ -32,3 +32,13 @@ func dopamine_enabled() -> bool:
 func oxytocin_enabled() -> bool:
 	## Paradise has oxytocin: it drains and zero ends the day.
 	return true
+
+
+func run_tier(id: String) -> int:
+	## Paradise: EVERY upgrade is unlocked at max tier, no purchase needed.
+	## upgrade_tier() takes max(permanent, run), so returning max here
+	## makes every catalog product's effects active. Non-catalog ids fall
+	## back to the base run tiers (there are none).
+	if not _UPGRADE_DEFS.def(id).is_empty():
+		return _UPGRADE_DEFS.max_tier()
+	return super.run_tier(id)

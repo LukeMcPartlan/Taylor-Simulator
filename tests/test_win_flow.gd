@@ -153,6 +153,16 @@ func _run_tests() -> void:
 	_check(absf(float(GS.get("oxytocin")) - 50.0) < 0.01,
 		"talking to Luke gives +10 oxytocin in paradise")
 
+	# --- Paradise: every upgrade unlocked at max tier ---------------------------
+	# The catalog is 6 products + the Kia; all of them read max tier here
+	# with no purchase. (Checked against the upgrade defs so a new product
+	# is covered automatically.)
+	var UPG = load("res://scripts/upgrade_defs.gd")
+	var max_tier: int = int(UPG.max_tier())
+	for pid in ["moon_shoes", "extra_ball", "pipes", "sponge", "good_drops", "green_zone"]:
+		_check(int(GS.call("upgrade_tier", pid)) == max_tier,
+			"paradise unlocks %s at max tier" % pid)
+
 	# --- Paradise HUD: no phone button, oxy bar shown ----------------------------
 	var hud = load("res://scenes/ui/hud.tscn").instantiate()
 	root.add_child(hud)

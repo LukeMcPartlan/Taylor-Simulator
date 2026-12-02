@@ -30,8 +30,9 @@ var _speed := 0.0
 var _player: Node2D = null
 var _player_near := false
 var _prompt: Label
-## True only in Oxytocin Mode once the Kia has been bought. Until then the
-## car is hidden and inert — it does not exist yet.
+## True only in Oxytocin Mode once the Kia has been bought — or always in
+## Paradise Mode, where the car is the reward and never needs buying.
+## Until then the car is hidden and inert — it does not exist yet.
 var _available := false
 var _area: Area2D
 ## Fade-to-black length (seconds) before the YOU WIN screen opens.
@@ -43,16 +44,25 @@ var fade_seconds: float = 1.0
 @onready var _wheel_r: Sprite2D = $WheelRear
 
 
+func _refresh_availability() -> void:
+	## Recompute whether the car exists right now. The car only exists in
+	## Oxytocin Mode after the $500 purchase — except in Paradise, where it
+	## is ALWAYS available (the reward for winning). In any other mode —
+	## or before the purchase — hide it and stay inert. A mid-run purchase
+	## reveals it through the kia_purchased signal.
+	_available = ModeManager.current_mode == ModeManager.Mode.PARADISE \
+		or (ModeManager.current_mode == ModeManager.Mode.OXYTOCIN \
+		and GameState.kia_owned)
+	if _available:
+		show()
+	else:
+		hide()
+
+
 func _ready() -> void:
 	add_to_group("kia_car")
-	# The car only exists in Oxytocin Mode after the $500 purchase. In any
-	# other mode — or before the purchase — hide it and stay inert. A
-	# mid-run purchase reveals it through the kia_purchased signal.
-	_available = ModeManager.current_mode == ModeManager.Mode.OXYTOCIN \
-		and GameState.kia_owned
+	_refresh_availability()
 	GameState.kia_purchased.connect(_on_kia_purchased)
-	if not _available:
-		hide()
 	# Interact zone: an Area2D that notices Taylor walking up.
 	var area := Area2D.new()
 	area.name = "InteractArea"

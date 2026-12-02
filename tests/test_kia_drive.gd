@@ -117,6 +117,18 @@ func _run_tests() -> void:
 	car.enter_driving()
 	_check(car.state == 0, "gating: E does nothing before purchase")
 
+	# --- Paradise Mode: the car is ALWAYS there, no purchase needed ------------
+	_set_mode(MODE_PARADISE)
+	GS.set_kia_owned(false)
+	GS.call("start_new_day")
+	await _frames(3)
+	# The car node was built under Classic/Oxy rules, so rebuild its
+	# availability for the new mode the same way _ready does.
+	car.call("_refresh_availability")
+	_check(car.visible, "gating: car visible in Paradise without buying it")
+	_check(bool(car.call("is_available")),
+		"gating: car available in Paradise without buying it")
+
 	# --- Buy the Kia mid-run: the car appears on the spot ----------------------
 	GS.set("dollars", 1000.0)
 	var store = load("res://scripts/modes/store_oxytocin.gd").new()

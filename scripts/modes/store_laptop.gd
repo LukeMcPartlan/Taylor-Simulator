@@ -81,7 +81,6 @@ var _tab_amazon_btn: Button
 var _from_label: Label
 var _subject_label: Label
 var _body_label: Label
-var _work_note: Label
 
 
 ## Which ModeManager.Mode this laptop serves. Overridden per mode.
@@ -314,10 +313,6 @@ func _build_menu() -> void:
 	var hire := _make_tab_button("🤝 HIRE  (H)")
 	hire.pressed.connect(_do_work.bind("HIRED"))
 	verdicts.add_child(hire)
-	_work_note = _make_menu_label(
-		"Each verdict: -10 serotonin, +$10. A new email lands every time.",
-		Color(0.75, 0.75, 0.8))
-	_work_panel.add_child(_work_note)
 
 	# AMAZON panel.
 	_amazon_panel = VBoxContainer.new()
