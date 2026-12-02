@@ -24,6 +24,13 @@ func mode_id() -> int:
 	return ModeManager.Mode.CLASSIC
 
 
+func dopamine_enabled() -> bool:
+	## Classic (Cortisol) Mode has no dopamine bar: dopamine is not in
+	## play here (no drain, no zero-ends-the-day). The HUD hides the bar.
+	## Dopamine and Oxytocin modes extend this file and re-enable it.
+	return false
+
+
 func reset_run() -> void:
 	## Called by GameState.new_run(): clear run-long state.
 	run_upgrades.clear()  # in-run tiers last the run; permanent tiers live in GameState

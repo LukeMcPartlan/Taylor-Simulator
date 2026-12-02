@@ -131,7 +131,7 @@ func is_open() -> bool:
 
 
 func wallet_text() -> String:
-	return "Your dollars: $%d (swept to savings at day end)" % int(GameState.dollars)
+	return "Your dollars: $%d (swept to savings at the end of the week)" % int(GameState.dollars)
 
 
 func get_rows() -> Array:

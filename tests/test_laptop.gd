@@ -245,12 +245,13 @@ func _run_tests() -> void:
 	var blocked: Dictionary = store.buy_row("upgrade", "hamper")
 	_check(not bool(blocked.get("ok", false)), "upgrade: run tier blocked, permanent covers it")
 
-	# Day-end sweep: leftover dollars move into savings.
+	# Day-end sweep: leftover dollars move into savings at the Classic
+	# 10% rate ($37 in-run becomes $3.70 in savings).
 	GS.set("dollars", 37.0)
 	var s0: float = GS.get("savings")
 	GS.call("sweep_to_savings")
 	_check(absf(float(GS.get("dollars"))) < 0.01, "sweep: dollars zeroed")
-	_check(absf(float(GS.get("savings")) - (s0 + 37.0)) < 0.01, "sweep: savings grew by $37")
+	_check(absf(float(GS.get("savings")) - (s0 + 3.7)) < 0.01, "sweep: savings grew by $3.70 (10% of $37)")
 
 	# New run wipes run tiers AND the order queue; permanent tiers survive.
 	GS.call("new_run")

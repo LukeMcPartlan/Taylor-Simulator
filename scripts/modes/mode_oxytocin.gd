@@ -16,6 +16,12 @@ func hud_tag() -> String:
 	return "💞 OXYTOCIN"
 
 
+func dopamine_enabled() -> bool:
+	## Oxytocin Mode re-enables dopamine (Classic disables it): the
+	## dopamine drain penalty still applies here.
+	return true
+
+
 func oxytocin_enabled() -> bool:
 	## GameState.oxytocin_enabled() reads this hook: the meter drains and
 	## can end the day only in this mode.

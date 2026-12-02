@@ -82,8 +82,9 @@ func _ready() -> void:
 			or ModeManager.current_mode == ModeManager.Mode.PARADISE:
 		cortisol_bar.hide()
 		cortisol_label.hide()
-	# Paradise has no dopamine meter either: hide the bar and its label.
-	if ModeManager.current_mode == ModeManager.Mode.PARADISE:
+	# The dopamine bar only shows where dopamine is in play (Dopamine,
+	# Oxytocin). Serotonin, Classic, and Paradise have no dopamine meter.
+	if not GameState.dopamine_enabled():
 		dopamine_bar.hide()
 		dopamine_label.hide()
 	# The oxytocin bar only exists where oxytocin is in play (Oxytocin, Paradise).

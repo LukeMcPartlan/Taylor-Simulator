@@ -116,7 +116,7 @@ func _test_mode_id_stable() -> void:
 	_check(MM.Mode.DOPAMINE == 6, "dopamine mode id is 6")
 	_check(MM.Mode.CLASSIC == 0, "classic still id 0")
 	_check(MM.Mode.PRACTICE == 5, "practice still id 5")
-	var scripts: Dictionary = MM.get("MODE_SCRIPTS")
+	var scripts: Dictionary = MM.MODE_SCRIPT_PATHS
 	_check(String(scripts.get(6, "")).ends_with("mode_dopamine.gd"),
 		"mode 6 loads mode_dopamine.gd")
 
@@ -148,8 +148,8 @@ func _test_dopamine_drain_5x_integration() -> void:
 	GS.set("sim_running", true)
 	GS._process(GS.get_seconds_per_game_hour())
 	var c_after: float = GS.get("dopamine")
-	_check(absf(c_after - 96.0) < 0.5,
-		"dopamine drops 4/game-hour in classic mode (got %.1f)" % c_after)
+	_check(absf(c_after - 100.0) < 0.5,
+		"dopamine does NOT drain in classic mode — no dopamine meter there (got %.1f)" % c_after)
 
 
 # ---------------------------------------------------------------- unlock
@@ -304,11 +304,12 @@ func _test_seven_day_run_end() -> void:
 	_check(run_hits.size() == 1, "day 7 end fires run_ended (not another day)")
 	_check(day_hits.is_empty(), "day 7 end does not fire day_ended")
 	_check(absf(GS.get("dollars")) < 0.01, "run end sweeps dollars to zero")
-	_check(absf(GS.get("savings") - 75.0) < 0.01, "run end sweeps $75 to savings")
+	# Classic sweeps at 10%: $75 in-run becomes $7.50 in savings.
+	_check(absf(GS.get("savings") - 7.5) < 0.01, "run end sweeps $75 to savings at 10% ($7.50)")
 	# A fresh run starts clean at day 1 and can re-earn.
 	GS.new_run()
 	_check(GS.get("day_number") == 1, "new run starts at day 1")
-	_check(absf(GS.get("savings") - 75.0) < 0.01, "savings kept across the new run")
+	_check(absf(GS.get("savings") - 7.5) < 0.01, "savings kept across the new run")
 	GS.add_dollars(20.0)
 	_check(absf(GS.get("dollars") - 20.0) < 0.01, "new run earns fresh dollars")
 
@@ -360,4 +361,5 @@ func _test_practice_endless() -> void:
 	_check(day_hits.size() == 1, "practice day 7 end fires day_ended")
 	_check(run_hits.is_empty(), "practice never fires run_ended")
 	_check(absf(GS.get("dollars")) < 0.01, "practice keeps its daily sweep")
-	_check(absf(GS.get("savings") - 30.0) < 0.01, "practice sweeps $30 to savings daily")
+	# Practice sweeps at 1%: $30 in-run becomes $0.30 in savings.
+	_check(absf(GS.get("savings") - 0.3) < 0.01, "practice sweeps $30 to savings daily at 1% ($0.30)")

@@ -15,7 +15,7 @@ var _failures: Array = []
 var _checks: int = 0
 var GS = null         # /root/GameState
 var MM = null         # /root/ModeManager
-const MODE_CLASSIC: int = 0
+const MODE_DOPAMINE: int = 6
 
 
 func _check(cond: bool, name: String) -> void:
@@ -30,7 +30,8 @@ func _check(cond: bool, name: String) -> void:
 func _boot() -> void:
 	GS = root.get_node("/root/GameState")
 	MM = root.get_node("/root/ModeManager")
-	MM.set_mode(MODE_CLASSIC)
+	# Dopamine Mode: dopamine is in play here (off in Serotonin/Classic).
+	MM.set_mode(MODE_DOPAMINE)
 	var old_hook = GS.get("mode_hook")
 	if old_hook != null:
 		GS.remove_child(old_hook)

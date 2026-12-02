@@ -889,11 +889,30 @@ func buy_permanent_upgrade(id: String) -> Dictionary:
 	return {"ok": true, "reason": "", "tier": cur + 1}
 
 
+func savings_multiplier() -> float:
+	## Per-mode savings multiplier, applied to dollars swept into savings
+	## at day end. Menu order: Serotonin 1%, Classic 10%, Dopamine 50%,
+	## Oxytocin 100%, Paradise 1000%.
+	match ModeManager.current_mode:
+		ModeManager.Mode.PRACTICE:
+			return 0.01
+		ModeManager.Mode.CLASSIC:
+			return 0.10
+		ModeManager.Mode.DOPAMINE:
+			return 0.50
+		ModeManager.Mode.OXYTOCIN:
+			return 1.00
+		ModeManager.Mode.PARADISE:
+			return 10.00
+	return 1.00
+
+
 func sweep_to_savings() -> void:
-	## Move all leftover dollars into savings. Called at run end (and at
-	## day end in endless modes like practice, which have no run end).
+	## Move all leftover dollars into savings, multiplied by the mode's
+	## savings rate. Called at run end (and at day end in endless modes
+	## like practice, which have no run end).
 	if dollars > 0.0:
-		savings += dollars
+		savings += dollars * savings_multiplier()
 		dollars = 0.0
 		savings_changed.emit(savings)
 		dollars_changed.emit(dollars)

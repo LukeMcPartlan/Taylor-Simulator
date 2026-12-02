@@ -182,6 +182,51 @@ func _run_tests() -> void:
 	hud.queue_free()
 	_set_mode(MODE_OXYTOCIN)
 
+	# --- Dopamine bar: gone in Serotonin + Classic, present in Dopamine + Oxytocin
+	# Serotonin (id 5) and Classic/Cortisol (id 0) have no dopamine meter.
+	# Dopamine (id 6) and Oxytocin (id 7) keep it. Paradise (id 8) never had it.
+	_set_mode(5)
+	_check(not bool(GS.call("dopamine_enabled")),
+		"dopamine off in Serotonin Mode")
+	_set_mode(0)
+	_check(not bool(GS.call("dopamine_enabled")),
+		"dopamine off in Classic/Cortisol Mode")
+	_set_mode(6)
+	_check(bool(GS.call("dopamine_enabled")),
+		"dopamine on in Dopamine Mode")
+	_set_mode(7)
+	_check(bool(GS.call("dopamine_enabled")),
+		"dopamine on in Oxytocin Mode")
+	# HUD: the bar is hidden in Serotonin and Classic.
+	_set_mode(5)
+	var hud2 = load("res://scenes/ui/hud.tscn").instantiate()
+	root.add_child(hud2)
+	await _frames(5)
+	var dop2 = hud2.get_node_or_null("TopLeft/Panel/Margin/VBox/DopamineBar")
+	_check(dop2 != null and not bool(dop2.visible),
+		"serotonin HUD hides the dopamine bar")
+	hud2.queue_free()
+	_set_mode(0)
+	var hud3 = load("res://scenes/ui/hud.tscn").instantiate()
+	root.add_child(hud3)
+	await _frames(5)
+	var dop3 = hud3.get_node_or_null("TopLeft/Panel/Margin/VBox/DopamineBar")
+	_check(dop3 != null and not bool(dop3.visible),
+		"classic HUD hides the dopamine bar")
+	hud3.queue_free()
+
+	# --- Savings multipliers: 1% / 10% / 50% / 100% / 1000% in menu order --------
+	# Sweep $100 in each mode and check what lands in savings. The sweep
+	# still happens at day end; only the rate is per-mode now.
+	for m in [[5, 1.0], [0, 10.0], [6, 50.0], [7, 100.0], [8, 1000.0]]:
+		_set_mode(int(m[0]))
+		GS.set("dollars", 100.0)
+		GS.set("savings", 0.0)
+		GS.call("sweep_to_savings")
+		_check(absf(float(GS.get("savings")) - float(m[1])) < 0.01,
+			"savings sweep in mode %d pays %s%%" % [int(m[0]), str(m[1])])
+	_set_mode(MODE_OXYTOCIN)
+
 	# --- The YOU WIN screen (unit) --------------------------------------------------
 	var win = load("res://scripts/win_screen.gd").new()
 	root.add_child(win)

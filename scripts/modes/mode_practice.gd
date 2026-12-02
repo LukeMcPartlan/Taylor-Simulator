@@ -44,6 +44,12 @@ func hud_tag() -> String:
 	return "☀️ SEROTONIN"
 
 
+func dopamine_enabled() -> bool:
+	## Serotonin Mode has no dopamine bar: dopamine is not in play here
+	## (no drain, no zero-ends-the-day). The HUD hides the bar.
+	return false
+
+
 func neglect_cortisol_rate() -> float:
 	# Open tasks push nothing in the sandbox.
 	return 0.0
