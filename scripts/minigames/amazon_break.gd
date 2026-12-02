@@ -1,7 +1,8 @@
 class_name AmazonBreak
 extends Minigame
 ## Amazon boxes station — "Box Breaker". Brick-breaker: flatten all the
-## Amazon boxes with the tape-gun paddle. 3 lost balls and the boxes win.
+## Amazon boxes with the tape-gun paddle. 1 life per ball: you start with
+## as many lives as balls, and losing them all means the boxes win.
 ## No timer — take as long as you need.
 ##
 ## Controls: A/D or Left/Right. The paddle stays where you leave it.
@@ -14,7 +15,6 @@ const PADDLE_W: float = 120.0
 const PADDLE_SPEED: float = 480.0
 const BALL_R: float = 9.0
 const BASE_BALL_SPEED: float = 400.0
-const MAX_LIVES: int = 3
 
 const TEX_BOX := preload("res://placeholder art/Sprites/amazon_box.png")
 const TEX_HAND := preload("res://placeholder art/Sprites/hand.png")  # placeholder: the "ball" is a hand
@@ -26,7 +26,8 @@ var _paddle_x: float = 0.0
 var _pw: float = PADDLE_W  # paddle width; Paddle Extender buff widens it
 var _balls: Array = []  # Dictionaries {pos: Vector2, vel: Vector2}
 var _respawn_timer: float = 0.0
-var _lives: int = MAX_LIVES
+var _lives: int = 1
+var _max_lives: int = 1  # starting lives = starting balls (1 life per ball)
 var _top := Vector2.ZERO
 var _box_cols: Array = []
 
@@ -55,9 +56,10 @@ func start() -> void:
 		extra += " %s!" % String((_UPGRADE_DEFS.def("extra_ball")["tiers"] as Array)[extra_tier - 1]["label"])
 	if paddle_tier > 0:
 		extra += " %s!" % String((_UPGRADE_DEFS.def("paddle")["tiers"] as Array)[paddle_tier - 1]["label"])
-	help_text = "Break all the boxes! A/D or arrows. 3 missed balls = the boxes win.%s" % extra
+	# 1 life per ball: lives equal the number of balls you start with.
+	var balls := _ball_count()
+	help_text = "Break all the boxes! A/D or arrows. %d %s — 1 life per ball, lose them all and the boxes win.%s" % [balls, "ball" if balls == 1 else "balls", extra]
 	_pw = PADDLE_W * _UPGRADE_DEFS.tier_fx("paddle", paddle_tier, "width_mult", 1.0)
-	_boxes.clear()
 	_boxes_left = 0
 	_boxes_broken = 0
 	_box_cols.clear()
@@ -73,7 +75,8 @@ func start() -> void:
 		_box_cols.append(crow)
 	_top = Vector2((size.x - BOX_COLS * BOX_SIZE.x) / 2.0, BOX_TOP)
 	_paddle_x = size.x / 2.0
-	_lives = MAX_LIVES
+	_max_lives = _ball_count()
+	_lives = _max_lives
 	_serve_ball()
 
 
@@ -221,7 +224,7 @@ func _draw_game() -> void:
 			var bpos: Vector2 = ball["pos"]
 			draw_texture(TEX_HAND, bpos - TEX_HAND.get_size() / 2.0)
 	var balls := ""
-	for i in MAX_LIVES:
+	for i in _max_lives:
 		balls += "● " if i < _lives else "○ "
 	draw_string(font, Vector2(24, 120),
 		"Boxes left: %d   Balls: %s" % [_boxes_left, balls],

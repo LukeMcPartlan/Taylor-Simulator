@@ -207,11 +207,12 @@ func _run_tests(mode_name: String) -> void:
 	var result2 := {}
 	game2.finished.connect(func(success: bool) -> void: result2["ok"] = success)
 	game2.start()
-	game2.test_miss_ball()
-	game2.test_miss_ball()
+	# 1 life per ball: the default game starts with 1 ball, so 1 life.
+	_check(game2.get("_max_lives") == 1 and game2.get("_lives") == 1,
+		"box breaker: 1 ball at start means 1 life")
 	game2.test_miss_ball()
 	await create_timer(1.6).timeout
-	_check(result2.has("ok") and not bool(result2["ok"]), "box breaker: 3 missed balls loses")
+	_check(result2.has("ok") and not bool(result2["ok"]), "box breaker: 1 missed ball loses (1 life)")
 	game2.queue_free()
 
 	# Breaking every box wins the run (no more jackpot line).
