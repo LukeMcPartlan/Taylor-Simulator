@@ -96,7 +96,7 @@ func _ready() -> void:
 	# Permanent hint under the task list: what talking to Luke does.
 	var luke_hint := Label.new()
 	if ModeManager.current_mode == ModeManager.Mode.OXYTOCIN:
-		luke_hint.text = "Speaking to Luke gives oxytocin too. Press Q near him to send him to do a chore (-10 oxytocin)."
+		luke_hint.text = "Speaking to Luke gives oxytocin too. Press Q near him to send him to do a chore (-50 oxytocin)."
 	elif ModeManager.current_mode == ModeManager.Mode.PARADISE:
 		luke_hint.text = "Speaking to Luke gives serotonin and oxytocin."
 	else:

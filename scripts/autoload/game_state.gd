@@ -87,12 +87,12 @@ const DOPAMINE_DRAIN_PER_HOUR: float = 4.0
 ## Oxytocin (Oxytocin Mode only): starts at 50, drains at the DEFAULT
 ## dopamine rate (DOPAMINE_DRAIN_PER_HOUR — the rate from before Dopamine
 ## Mode, NOT its 5x multiplier). Talking to Luke gives +10; sending him
-## to do a chore costs 10. The day ends on the spot at zero — maxing out
+## to do a chore costs 50. The day ends on the spot at zero — maxing out
 ## is fine, too much love doesn't kill you.
 const START_OXYTOCIN: float = 50.0
 const MAX_OXYTOCIN: float = 100.0
 const OXYTOCIN_TALK_GAIN: float = 10.0
-const OXYTOCIN_CHORE_COST: float = 10.0
+const OXYTOCIN_CHORE_COST: float = 50.0
 ## A run is 7 in-game days. Day 7's end completes the run: leftover dollars
 ## sweep to savings and the run-over screen shows. (Practice opts out via
 ## the endless_run hook — the sandbox never ends.)
@@ -352,7 +352,7 @@ func _process(delta: float) -> void:
 			return
 	# Oxytocin (Oxytocin Mode only): drains at the DEFAULT dopamine rate
 	# (DOPAMINE_DRAIN_PER_HOUR). Talking to Luke (+10) tops it up; chore
-	# duty (-10) spends it. Only zero ends the day on the spot — maxing
+	# duty (-50) spends it. Only zero ends the day on the spot — maxing
 	# out is fine.
 	if _hook("oxytocin_enabled"):
 		oxytocin = clampf(oxytocin - DOPAMINE_DRAIN_PER_HOUR * game_hours, 0.0, MAX_OXYTOCIN)
@@ -739,7 +739,7 @@ func add_dopamine(amount: float) -> void:
 
 
 func add_oxytocin(amount: float) -> void:
-	## Oxytocin moves: talking to Luke (+10) or chore duty (-10).
+	## Oxytocin moves: talking to Luke (+10) or chore duty (-50).
 	## Clamped 0..MAX; the drain tick decides if an extreme ends the day.
 	oxytocin = clampf(oxytocin + amount, 0.0, MAX_OXYTOCIN)
 	oxytocin_changed.emit(oxytocin)

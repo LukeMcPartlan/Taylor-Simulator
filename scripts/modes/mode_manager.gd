@@ -50,7 +50,7 @@ const MODE_CARDS: Array = [
 	{
 		"mode": Mode.OXYTOCIN,
 		"name": "💞 Oxytocin Mode",
-		"desc": "Cortisol Mode with an oxytocin meter. Press Q near Luke to teleport him to a chore (-10 oxytocin); talking to him gives +10. Day ends at 0 or 100.",
+		"desc": "Cortisol Mode with an oxytocin meter. Press Q near Luke to teleport him to a chore (-50 oxytocin); talking to him gives +10. Day ends at 0.",
 		"locked_desc": "Locked — buy it for $500 at the dopamine laptop (📦 AMAZON tab).",
 	},
 	{

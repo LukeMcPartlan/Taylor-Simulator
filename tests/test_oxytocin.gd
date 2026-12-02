@@ -124,8 +124,10 @@ func _run_tests() -> void:
 	_check(absf(float(gs.get("oxytocin")) - 0.0) < 0.01,
 		"add_oxytocin clamps at 0")
 
-	# --- Q: Luke does a chore (teleport, delegated, -10 oxytocin) --------------
-	gs.set("oxytocin", 50.0)
+	# --- Q: Luke does a chore (teleport, delegated, -50 oxytocin) --------------
+	# Oxy starts at 100 here (the cost is 50 — at 50 or below he refuses,
+	# since spending to zero would end the day).
+	gs.set("oxytocin", 100.0)
 	_activate_chore("laundry")
 	await _frames(2)
 	var lukes: Array = get_nodes_in_group("luke")
@@ -141,10 +143,55 @@ func _run_tests() -> void:
 	_check(bool(laundry.get("done", false)), "chore duty completes the task")
 	_check(bool(laundry.get("delegated", false)), "chore duty marks the task delegated")
 	var oxy_after := float(gs.get("oxytocin"))
-	_check(oxy_after < oxy0 - 9.0 and oxy_after > oxy0 - 11.0,
-		"chore duty costs 10 oxytocin")
+	_check(oxy_after < oxy0 - 49.0 and oxy_after > oxy0 - 51.0,
+		"chore duty costs 50 oxytocin")
 	_check(luke.global_position.distance_to(pos_before) > 10.0,
 		"Luke teleported to the chore station")
+
+	# --- Q refused when oxytocin can't cover the 50 ---------------------------
+	gs.set("oxytocin", 50.0)
+	_activate_chore("dishes")
+	await _frames(2)
+	var dishes_before: Dictionary = _task("dishes")
+	luke.call("_send_to_chore")
+	await _frames(2)
+	_check(not bool(_task("dishes").get("done", false)),
+		"chore duty refused at 50 oxytocin (can't spend to zero)")
+	_check(float(gs.get("oxytocin")) > 49.0,
+		"refused chore duty spends nothing (oxy still ~50)")
+
+	# --- Luke opens the Amazon package: orders get delivered ------------------
+	# Queue an order (opens the amazon_boxes task), put Luke next to the
+	# Amazon station so it's the nearest chore, and send him. Opening the
+	# package delivers every queued order, same as Taylor winning
+	# Box Breaker — the orders must not stay pending.
+	gs.set("oxytocin", 100.0)
+	GS.call("queue_order", "moon_shoes")
+	var amz: Dictionary = _task("amazon_boxes")
+	_check(not amz.is_empty() and not bool(amz.get("done", false)),
+		"amazon_boxes task opens on order")
+	var amz_station: Node2D = null
+	# Duck-typed (no `is Station`): referencing the Station class here
+	# forces a compile-time load of station.gd, which needs the
+	# MinigameLauncher autoload — not resolvable in this test context.
+	for n in get_nodes_in_group("stations"):
+		if String(n.get("station_id")) == "amazon_boxes":
+			amz_station = n
+	_check(amz_station != null, "amazon_boxes station exists")
+	if amz_station != null:
+		luke.global_position = (amz_station as Node2D).global_position + Vector2(40, 0)
+		luke.set("_player_near", true)
+		luke.set("_state", 0)
+		luke.call("_send_to_chore")
+		await _frames(2)
+		_check(bool(_task("amazon_boxes").get("done", false)),
+			"Luke completes the amazon_boxes task")
+		_check(bool(_task("amazon_boxes").get("delegated", false)),
+			"Luke's package opening is delegated")
+		_check(int((GS.get("pending_orders") as Array).size()) == 0,
+			"Luke's package opening delivers the queued orders")
+		_check(int(GS.call("upgrade_tier", "moon_shoes")) >= 1,
+			"the queued tier is applied when Luke opens the package")
 
 	# --- Oxytocin store: products + the Kia, no mode unlock ---------------------
 	var oxy_store = load("res://scripts/modes/store_oxytocin.gd").new()

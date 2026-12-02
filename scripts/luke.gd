@@ -190,8 +190,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _send_to_chore() -> void:
 	## Oxytocin Mode only: Luke teleports to the nearest open chore station
-	## and does it. Costs 10 oxytocin; the task completes as HIS work, so
+	## and does it. Costs 50 oxytocin; the task completes as HIS work, so
 	## Taylor gets no serotonin for it. Does nothing outside Oxytocin Mode.
+	## He needs MORE than 50 oxytocin to go — spending down to zero would
+	## end the day on the spot, so talk to him first to top up.
+	## If the chore is the Amazon boxes, opening the package delivers every
+	## queued order, same as Taylor winning Box Breaker.
 	if not GameState.luke_chore_duty_enabled():
 		return
 	if _state == State.SLEEPING:
@@ -199,6 +203,9 @@ func _send_to_chore() -> void:
 		return
 	if _task_open("bed_luke"):
 		return  # 10pm bedtime wins over everything.
+	if GameState.oxytocin <= GameState.OXYTOCIN_CHORE_COST:
+		GameState.say("TAYLOR", "Not enough oxytocin to send him — talk to him first!")
+		return
 	var best_id := ""
 	var best_pos := Vector2.ZERO
 	var best_d := INF
@@ -227,6 +234,12 @@ func _send_to_chore() -> void:
 	_going_to_game = false
 	GameState.add_oxytocin(-GameState.OXYTOCIN_CHORE_COST)
 	GameState.complete_task(best_id, "luke")
+	# Opening the Amazon package delivers every queued order, same as
+	# Taylor winning Box Breaker at the station.
+	if best_id == "amazon_boxes":
+		var delivered: Array = GameState.deliver_pending_orders()
+		if not delivered.is_empty():
+			GameState.say("LUKE", "📦 Delivered %d order(s)!" % delivered.size())
 	var world := get_parent()
 	if world != null and world.has_method("spawn_done_text"):
 		world.call("spawn_done_text", global_position + Vector2(0, -110))

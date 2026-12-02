@@ -195,20 +195,24 @@ func engine_running() -> bool:
 
 # --- Music ------------------------------------------------------------------
 # Two music players: _bgm is the default background music (Simple and
-# Clean, looping, very low), _music is a one-off track (the Taylor Maher
-# win song). Only one plays at a time — starting the win song stops the
+# Clean, looping, very low), _music is the win song (Taylor Maher, also
+# looping). Only one plays at a time — starting the win song stops the
 # BGM, and the win screen's exits start the BGM again.
 
 func play_music(path: String) -> void:
 	## One music track at a time, low like everything else. The win screen
 	## is the only caller (Taylor Maher); nothing else plays music. The
-	## background music stops so the win song is the music.
+	## background music stops so the win song is the music. Loops, like
+	## the BGM — the win screen stays up and the song keeps playing.
 	stop_bgm()
 	stop_music()
 	var stream: AudioStream = load(path)
 	if stream == null:
 		push_warning("SoundManager: could not load music %s" % path)
 		return
+	var mp3 := stream as AudioStreamMP3
+	if mp3 != null:
+		mp3.loop = true
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
 	_music.volume_db = BASE_DB + sfx_db_offset

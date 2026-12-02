@@ -89,6 +89,9 @@ func _run_tests() -> void:
 	SM.call("play_music", "res://Sounds/Taylor Maher - usesuno.com.mp3")
 	_check(not bool(SM.call("bgm_playing")), "bgm: win song stops the BGM")
 	_check(bool(SM.call("music_playing")), "bgm: win song plays instead")
+	# The win song LOOPS: the win screen stays up and the song keeps playing.
+	var win_stream = load("res://Sounds/Taylor Maher - usesuno.com.mp3") as AudioStreamMP3
+	_check(win_stream != null and win_stream.loop, "bgm: win song loops")
 	SM.call("stop_music")
 	SM.call("start_bgm")
 	_check(bool(SM.call("bgm_playing")), "bgm: resumes after the win song")
