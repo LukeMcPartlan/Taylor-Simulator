@@ -19,6 +19,20 @@ const GAME_SCENE := "res://Main.tscn"
 const PIXEL_FONT: Font = preload("res://assets/fonts/PressStart2P-Regular.ttf")
 const _UPGRADE_DEFS = preload("res://scripts/upgrade_defs.gd")
 
+## Bird collection: all five species, findable in every mode. The art is
+## Luke's (Birds/bird_<id>.png); unfound birds show greyed out with "??".
+const BIRD_ART := {
+	"robin": preload("res://Birds/bird_robin.png"),
+	"crow": preload("res://Birds/bird_crow.png"),
+	"bluejay": preload("res://Birds/bird_bluejay.png"),
+	"pigeon": preload("res://Birds/bird_pigeon.png"),
+	"owl": preload("res://Birds/bird_owl.png"),
+}
+const BIRD_NAMES := {
+	"robin": "Robin", "crow": "Crow", "bluejay": "Bluejay",
+	"pigeon": "Pigeon", "owl": "Owl",
+}
+
 var _cards: Array = []          # the 5 card PanelContainers, in MODE_CARDS order
 var _selected: int = 0
 var _how_layer: CanvasLayer
@@ -82,6 +96,10 @@ func _build() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(1, 8)
 	vbox.add_child(spacer)
+
+	# Bird collection: every species, findable in every mode. Found birds
+	# show in full art; unfound ones are greyed out with "??".
+	vbox.add_child(_make_bird_collection())
 
 	# Mode cards.
 	for card_def in ModeManager.MODE_CARDS:
@@ -173,15 +191,6 @@ func _make_card(card_def: Dictionary) -> PanelContainer:
 	best.add_theme_color_override("font_color", Color(0.55, 0.9, 0.6))
 	vbox.add_child(best)
 
-	# Every card — locked or not — shows the mode's one-time bird counter:
-	# 0/1 for its fixed species (every mode has exactly one bird).
-	var bird_line := Label.new()
-	bird_line.text = _bird_indicator(mode)
-	bird_line.add_theme_font_override("font", PIXEL_FONT)
-	bird_line.add_theme_font_size_override("font_size", 10)
-	bird_line.add_theme_color_override("font_color", Color(0.95, 0.75, 0.4))
-	vbox.add_child(bird_line)
-
 	# Mouse: hover selects, click starts. Locked cards don't respond.
 	if not locked:
 		panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -192,13 +201,50 @@ func _make_card(card_def: Dictionary) -> PanelContainer:
 	return panel
 
 
-func _bird_indicator(mode: int) -> String:
-	## One-time bird counter for a mode card: 0/1 — the mode's fixed
-	## species found or not. Every mode has exactly one bird.
-	var species := String(GameState.MODE_BIRDS.get(mode, ""))
-	if species == "":
-		return ""
-	return "🐦 %d/1" % (1 if GameState.bird_found(species) else 0)
+func _make_bird_collection() -> Control:
+	## Bird collection strip at the top of the menu: all five species in a
+	## row. Found birds show in full art with their name; unfound birds
+	## are greyed out with "??" until you touch one in any mode.
+	var wrap := VBoxContainer.new()
+	wrap.add_theme_constant_override("separation", 4)
+	var found := 0
+	for id in GameState.BIRD_IDS:
+		if GameState.bird_found(String(id)):
+			found += 1
+	var header := Label.new()
+	header.text = "🐦 BIRDS  %d/5 FOUND" % found
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.add_theme_font_override("font", PIXEL_FONT)
+	header.add_theme_font_size_override("font_size", 12)
+	header.add_theme_color_override("font_color", Color(0.95, 0.75, 0.4))
+	wrap.add_child(header)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 28)
+	wrap.add_child(row)
+	for id in GameState.BIRD_IDS:
+		var bid := String(id)
+		var is_found := GameState.bird_found(bid)
+		var slot := VBoxContainer.new()
+		slot.add_theme_constant_override("separation", 2)
+		var art := TextureRect.new()
+		art.texture = BIRD_ART[bid]
+		art.custom_minimum_size = Vector2(48, 48)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# Unfound birds show as a grey silhouette of their art.
+		art.modulate = Color.WHITE if is_found else Color(0.28, 0.28, 0.30)
+		slot.add_child(art)
+		var name_label := Label.new()
+		name_label.text = String(BIRD_NAMES[bid]) if is_found else "??"
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_label.add_theme_font_override("font", PIXEL_FONT)
+		name_label.add_theme_font_size_override("font_size", 10)
+		name_label.add_theme_color_override("font_color",
+			Color(0.95, 0.75, 0.4) if is_found else Color(0.5, 0.5, 0.55))
+		slot.add_child(name_label)
+		row.add_child(slot)
+	return wrap
 
 
 func _best_stat_line(mode: int) -> String:
@@ -206,7 +252,7 @@ func _best_stat_line(mode: int) -> String:
 	## share save files, so one mode's progress can't clobber another's.
 	match mode:
 		ModeManager.Mode.PRACTICE:
-			return "All minigames open · zero cortisol · one bird to find"
+			return "All minigames open · zero cortisol · birds to find"
 	return "The original Taylor experience"
 
 

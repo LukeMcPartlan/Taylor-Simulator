@@ -142,9 +142,9 @@ func _check_clock_tasks() -> void:
 			register_task(id, String(def["label"]), float(def["relief"]))
 
 # --- One-time bird collectibles ------------------------------------------------
-# One fixed species per real mode (GameState.MODE_BIRDS; the five Bird nodes
-# live in Main.tscn). Touching a species collects it FOREVER: +50 serotonin
-# cap, banked in the save.
+# All five species are available in EVERY mode (the five Bird nodes live in
+# Main.tscn). Touching a species collects it FOREVER: +50 serotonin cap,
+# banked in the save.
 const BIRD_IDS: Array = ["robin", "crow", "bluejay", "pigeon", "owl"]
 const BIRD_REWARD_SEROTONIN: float = 50.0
 
@@ -258,11 +258,6 @@ var _cortisol_tick_t: float = 0.0
 ## One-time bird collectibles: species ids found EVER (persisted in the
 ## bank). Touching a bird collects it once; afterwards it's yours forever.
 var birds_found: Array = []
-## Each real game mode has one fixed bird species (its collectible).
-## CLASSIC (0) has the robin; PRACTICE (5) the bluejay; DOPAMINE (6) the
-## crow; OXYTOCIN (7) the pigeon.
-## ModeManager.Mode ints: CLASSIC 0, PRACTICE 5, DOPAMINE 6, OXYTOCIN 7.
-const MODE_BIRDS := {0: "robin", 5: "bluejay", 6: "crow", 7: "pigeon"}
 var sim_running: bool = true
 var day_pressure_mult: float = 1.0
 var day_serotonin_integral: float = 0.0
@@ -938,17 +933,14 @@ func clear_all_save_data() -> void:
 	# In-memory state is already reset, and load_bank() tolerates missing files.
 
 
-## One-time bird collectibles. Each real mode has one fixed species
-## (MODE_BIRDS); touching it collects it forever (banked). Every collected
-## species permanently raises the serotonin cap by 50 — that's the reward,
-## no instant serotonin. Returns true
-## if this touch was the first ever for the species (the bird plays its
-## fly-away); false if the species was already found.
+## One-time bird collectibles. Every species is available in EVERY mode;
+## touching one collects it forever (banked). Every collected species
+## permanently raises the serotonin cap by 50 — that's the reward, no
+## instant serotonin. Returns true if this touch was the first ever for
+## the species (the bird plays its fly-away); false if already found.
 func bird_active_today(bird_id: String) -> bool:
-	if bird_id in birds_found:
-		# A found bird never appears again — one touch per species, ever.
-		return false
-	return String(MODE_BIRDS.get(ModeManager.current_mode, "")) == bird_id
+	# Any species you haven't found yet is out there, in any mode.
+	return not (bird_id in birds_found)
 
 
 func collect_bird(bird_id: String) -> bool:

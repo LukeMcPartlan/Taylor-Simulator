@@ -6,6 +6,8 @@ extends Area2D
 
 const CORTISOL_RELIEF: float = 2.0
 const FALL_GRAVITY: float = 900.0
+## The ball sprite is 26x26, so its center rests 13px above the floor.
+const BALL_HALF_HEIGHT: float = 13.0
 
 var _t: float = 0.0
 var _spr: Sprite2D
@@ -41,10 +43,12 @@ func _process(delta: float) -> void:
 	_spr.position.y = sin(_t * 3.0) * 1.5
 
 
-func drop_from_above(floor_y: float) -> void:
+func drop_from_above(floor_surface_y: float) -> void:
 	## Called right after spawning above Chris's head: fall with gravity
-	## until landing on the floor, then sit there.
-	_floor_y = floor_y
+	## until landing on the floor, then sit there. floor_surface_y is the
+	## floor Chris's feet are on — the ball rests ON it, so its center
+	## stops one ball-radius above the surface (never buried in it).
+	_floor_y = floor_surface_y - BALL_HALF_HEIGHT
 	_falling = true
 	_vy = 0.0
 

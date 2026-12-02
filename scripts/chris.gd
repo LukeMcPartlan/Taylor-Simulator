@@ -29,6 +29,9 @@ const INTERACT_RADIUS: float = 72.0
 const DROP_MIN_SECS: float = 4.0
 const DROP_MAX_SECS: float = 7.0
 const MAX_GARBAGE: int = 12
+## Chris's body is a circle of this radius, centered on his origin — so
+## his feet (the floor he walks on) are at position.y + BODY_RADIUS.
+const BODY_RADIUS: float = 12.0
 const GARBAGE_SCRIPT := preload("res://scripts/garbage.gd")
 
 const LINES: Array[String] = [
@@ -81,7 +84,7 @@ func _ready() -> void:
 
 	_body_shape = CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 12.0
+	circle.radius = BODY_RADIUS
 	_body_shape.shape = circle
 	add_child(_body_shape)
 
@@ -257,10 +260,12 @@ func _drop_garbage() -> void:
 		return
 	var g: Area2D = GARBAGE_SCRIPT.new()
 	# Spawn above his head and let it fall to the floor (was: popped in
-	# below him).
+	# below him). The floor is where HIS feet are — position.y + his body
+	# radius — not a fixed +34 guess, which buried every plate 22px under
+	# the floor he was actually walking on.
 	g.position = global_position + Vector2(randf_range(-14.0, 14.0), -90.0)
 	world.add_child(g)
-	g.drop_from_above(global_position.y + 34.0)
+	g.drop_from_above(global_position.y + BODY_RADIUS)
 
 
 func _go_to_sleep(teleport: bool) -> void:

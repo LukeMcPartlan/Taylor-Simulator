@@ -162,6 +162,11 @@ func _run_tests(mode_name: String) -> void:
 		while fall_waited < 900 and is_instance_valid(g) and bool(g.get("_falling")):
 			await _frames(30)
 			fall_waited += 30
+		# The plate lands ON the floor Chris walks on: its center stops
+		# one ball-radius above his feet (was: buried 22px under it).
+		var chris_feet_y: float = chris.global_position.y + 12.0
+		_check(absf(g.global_position.y - (chris_feet_y - 13.0)) < 4.0,
+			"garbage lands on the floor (y=%.1f, feet=%.1f)" % [g.global_position.y, chris_feet_y])
 		var player = get_nodes_in_group("player")[0]
 		# Give cortisol something to relieve: days start at 0 now, and the
 		# wake_chris relief may have zeroed the neglect buildup.

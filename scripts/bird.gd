@@ -4,9 +4,9 @@ extends Area2D
 ## World) — drag them around the editor and swap their sprite_texture in
 ## the inspector.
 ##
-## Each real game mode has one fixed species (GameState.MODE_BIRDS); only
-## that mode's bird appears, and only while it's still uncollected. Touching
-## it collects it FOREVER (+50 serotonin cap, banked).
+## Every species is available in EVERY mode: any bird you haven't found
+## yet appears, and only while it's still uncollected. Touching it collects
+## it FOREVER (+50 serotonin cap, banked).
 ##
 ## Exported knobs (per-bird, set in the editor):
 ##   bird_id: String         must be unique; one of GameState.BIRD_IDS

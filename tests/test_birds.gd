@@ -1,9 +1,8 @@
 extends SceneTree
 ## Headless verification for one-time bird collectibles:
-##  - each real mode has one fixed species (MODE_BIRDS), active until found
+##  - every species is available in EVERY mode (no per-mode gate)
 ##  - collect_bird() banks the species forever: second touch gives nothing
 ##  - found birds persist across day starts (no daily reset)
-##  - practice has one bird (the bluejay), active while uncollected
 ##  - GameState.product_progress() counts per-mode inventories
 ##
 ## Run: godot --headless --script tests/test_birds.gd
@@ -67,17 +66,16 @@ func _run() -> void:
 	# Start from a clean slate (don't touch the real bank file).
 	GS.set("birds_found", [])
 
-	# --- Fixed species per mode ------------------------------------------------
-	MM.set_mode(MODE_CLASSIC)
-	_check(String(GS.MODE_BIRDS.get(0, "")) == "robin", "birds: classic's bird is the robin")
-	_check(GS.MODE_BIRDS.size() == 4, "birds: four modes have a fixed species")
-	_check(String(GS.MODE_BIRDS.get(6, "")) == "crow", "birds: dopamine's bird is the crow")
-	_check(String(GS.MODE_BIRDS.get(7, "")) == "pigeon", "birds: oxytocin's bird is the pigeon")
-	_check(String(GS.MODE_BIRDS.get(MODE_PRACTICE, "")) == "bluejay", "birds: practice's bird is the bluejay")
+	# --- All five species, in every mode ---------------------------------------
+	_check(GS.BIRD_IDS.size() == 5, "birds: five species exist")
+	for bid in ["robin", "crow", "bluejay", "pigeon", "owl"]:
+		_check(bid in GS.BIRD_IDS, "birds: %s is a species" % bid)
 
-	# --- Active until found ----------------------------------------------------
-	_check(GS.call("bird_active_today", "robin"), "birds: classic's robin active before collection")
-	_check(not GS.call("bird_active_today", "crow"), "birds: other species inactive in classic")
+	# --- Active until found, in ANY mode ---------------------------------------
+	MM.set_mode(MODE_CLASSIC)
+	for bid in ["robin", "crow", "bluejay", "pigeon", "owl"]:
+		_check(GS.call("bird_active_today", bid),
+			"birds: %s active in classic before collection" % bid)
 
 	# --- One-time collection: the reward is +50 serotonin CAP, banked forever --
 	var cap0: float = GS.call("get_serotonin_cap")
@@ -88,21 +86,25 @@ func _run() -> void:
 	_check(not GS.call("collect_bird", "robin"), "birds: second touch gives nothing")
 	_check(float(GS.call("get_serotonin_cap")) == cap0 + 50.0, "birds: no double cap")
 	_check(GS.call("bird_found", "robin"), "birds: robin marked found")
-	_check(not GS.call("bird_active_today", "robin"), "birds: found bird no longer active in its mode")
+	_check(not GS.call("bird_active_today", "robin"), "birds: found bird no longer active in any mode")
+	# The other species are still out there, in this mode too.
+	_check(GS.call("bird_active_today", "crow"), "birds: crow still active after robin found")
 
-	# --- Dopamine has one bird: the crow --------------------------------------
+	# --- Switching modes changes nothing about birds --------------------------
 	_attach_mode_hook(MODE_DOPAMINE)
 	GS.set("birds_found", [])
-	_check(GS.call("bird_active_today", "crow"), "birds: dopamine's crow active before collection")
-	_check(not GS.call("bird_active_today", "robin"), "birds: other species inactive in dopamine")
+	for bid in ["robin", "crow", "bluejay", "pigeon", "owl"]:
+		_check(GS.call("bird_active_today", bid),
+			"birds: %s active in dopamine too" % bid)
 	_check(GS.call("collect_bird", "crow"), "birds: dopamine touch collects the crow")
 	_check(not GS.call("bird_active_today", "crow"), "birds: found crow no longer active in dopamine")
 
-	# --- Practice has one bird: the bluejay ------------------------------------
+	# --- Practice: same deal, every bird --------------------------------------
 	_attach_mode_hook(MODE_PRACTICE)
 	GS.set("birds_found", [])
-	_check(GS.call("bird_active_today", "bluejay"), "birds: practice's bluejay active before collection")
-	_check(not GS.call("bird_active_today", "robin"), "birds: other species inactive in practice")
+	for bid in ["robin", "crow", "bluejay", "pigeon", "owl"]:
+		_check(GS.call("bird_active_today", bid),
+			"birds: %s active in practice too" % bid)
 	_check(GS.call("collect_bird", "bluejay"), "birds: practice touch collects the bluejay")
 	_check(not GS.call("bird_active_today", "bluejay"), "birds: found bluejay no longer active in practice")
 
