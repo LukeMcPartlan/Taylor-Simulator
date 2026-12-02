@@ -22,6 +22,7 @@ extends CanvasLayer
 @onready var oxytocin_bar: ProgressBar = $TopLeft/Panel/Margin/VBox/OxytocinBar
 @onready var oxytocin_label: Label = $TopLeft/Panel/Margin/VBox/OxytocinLabel
 @onready var phone_button: Button = $PhoneButton
+@onready var fullscreen_button: Button = $FullscreenButton
 @onready var dollars_label: Label = $TopLeft/Panel/Margin/VBox/DollarsLabel
 @onready var clock_label: Label = $ClockLabel
 @onready var mode_tag: Label = $ModeTag
@@ -58,6 +59,11 @@ func _ready() -> void:
 	GameState.cortisol_tick.connect(_on_cortisol_tick)
 	GameState.day_ended.connect(_on_day_ended)
 	GameState.run_ended.connect(_on_run_ended)
+	# Fullscreen toggle: the button takes no keyboard focus so spacebar
+	# can never trigger it (same as the phone button).
+	fullscreen_button.focus_mode = Control.FOCUS_NONE
+	fullscreen_button.pressed.connect(_toggle_fullscreen)
+	_update_fullscreen_button()
 	GameState.luke_said.connect(_on_luke_said)
 	phone_button.pressed.connect(_on_phone_pressed)
 	# Spacebar must never open the phone: the button takes no keyboard
@@ -145,9 +151,30 @@ func _process(delta: float) -> void:
 			dialogue_box.hide()
 
 
+## Fullscreen toggle. On the web export this requests browser fullscreen
+## on the game canvas (needs the click/keypress gesture, which the button
+## and F11 both are). On itch.io the embed's own fullscreen button does
+## the same thing — this one is for players who miss it.
+func _toggle_fullscreen() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_update_fullscreen_button()
+
+
+func _update_fullscreen_button() -> void:
+	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN:
+		fullscreen_button.text = "WINDOWED"
+	else:
+		fullscreen_button.text = "FULLSCREEN"
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_R and day_over_overlay.visible:
+		if event.keycode == KEY_F11:
+			_toggle_fullscreen()
+		elif event.keycode == KEY_R and day_over_overlay.visible:
 			day_over_overlay.hide()
 			match _overlay_kind:
 				"run":
@@ -225,24 +252,27 @@ func _on_clock_changed(time_string: String) -> void:
 	clock_label.text = "Day %d — %s %s" % [GameState.day_number, icon, time_string]
 
 
+const TaskCheckbox := preload("res://scripts/ui/task_checkbox.gd")
+
+
 func _on_task_list_changed(tasks: Array) -> void:
 	# Rebuild the list from scratch — simple and always correct for a handful
-	# of tasks. Every task gets a checkbox: empty while open, a big green
-	# check when done; delegated ones (DELEGATION mode) get a wrench.
+	# of tasks. Every task gets a drawn checkbox (TaskCheckbox): empty while
+	# open, green with a check when done, orange "L" when delegated to Luke.
+	# Drawn, not a font glyph — the old ☐/✓/🔧 text rendered blank in the
+	# web build (no system-font fallback in the browser).
 	for child in task_list.get_children():
 		child.queue_free()
 	for t in tasks:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var box := Label.new()
+		var box: Control = TaskCheckbox.new()
 		var name := Label.new()
 		name.text = String(t["label"])
 		name.add_theme_font_size_override("font_size", 16)
 		if bool(t["done"]):
-			# Big green check next to a green DONE tag, then the label dimmed.
-			box.text = "✓"
-			box.add_theme_font_size_override("font_size", 26)
-			box.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
+			# Green check next to a green DONE tag, then the label dimmed.
+			box.set("state", TaskCheckbox.State.DONE)
 			var done_tag := Label.new()
 			done_tag.text = "DONE"
 			done_tag.add_theme_font_size_override("font_size", 16)
@@ -253,14 +283,12 @@ func _on_task_list_changed(tasks: Array) -> void:
 			name.modulate = Color(0.45, 0.45, 0.45)
 			row.add_child(name)
 		elif bool(t.get("delegated", false)):
-			box.text = "🔧"
-			box.add_theme_font_size_override("font_size", 18)
+			box.set("state", TaskCheckbox.State.DELEGATED)
 			name.modulate = Color(1.0, 0.8, 0.4)
 			row.add_child(box)
 			row.add_child(name)
 		else:
-			box.text = "☐"
-			box.add_theme_font_size_override("font_size", 18)
+			box.set("state", TaskCheckbox.State.OPEN)
 			name.modulate = Color(1, 1, 1)
 			row.add_child(box)
 			row.add_child(name)

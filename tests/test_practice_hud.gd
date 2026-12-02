@@ -88,6 +88,35 @@ func _run_tests() -> void:
 	_check(practice[0], "practice_hud: practice hides cortisol bar")
 	_check(practice[1], "practice_hud: practice hides cortisol label")
 
+	# Fullscreen button: exists, visible, plain text (no emoji glyph).
+	var hud = root.get_node("Main/HUD")
+	var fs_btn = hud.get_node_or_null("FullscreenButton")
+	_check(fs_btn != null, "practice_hud: fullscreen button exists")
+	_check(fs_btn != null and bool(fs_btn.visible),
+		"practice_hud: fullscreen button visible")
+	_check(fs_btn != null and String(fs_btn.text) == "FULLSCREEN",
+		"practice_hud: fullscreen button is plain text")
+
+	# Drawn checkboxes: the task list uses TaskCheckbox controls, not
+	# font-glyph Labels (☐/✓/🔧 render blank in the web build).
+	var task_list = hud.get_node("TaskPanel/Margin/VBox/TaskList")
+	hud.call("_on_task_list_changed", [
+		{"label": "Do dishes", "done": false},
+		{"label": "Laundry", "done": true},
+		{"label": "Feed baby", "done": false, "delegated": true},
+	])
+	await _frames(3)
+	var rows: Array = task_list.get_children()
+	_check(rows.size() == 3, "practice_hud: task list has 3 rows")
+	var TC = load("res://scripts/ui/task_checkbox.gd")
+	var states: Array = []
+	for row in rows:
+		for child in row.get_children():
+			if child.get_script() == TC:
+				states.append(int(child.get("state")))
+	_check(states == [0, 1, 2],
+		"practice_hud: checkboxes are drawn (open/done/delegated)")
+
 	print("----")
 	print("PRACTICE HUD TEST: %d checks, %d failures" % [_checks, _failures.size()])
 	if _failures.is_empty():
