@@ -891,19 +891,13 @@ func buy_permanent_upgrade(id: String) -> Dictionary:
 
 func savings_multiplier() -> float:
 	## Per-mode savings multiplier, applied to dollars swept into savings
-	## at day end. Menu order: Serotonin 1%, Classic 10%, Dopamine 50%,
-	## Oxytocin 100%, Paradise 1000%.
+	## at day end. Serotonin 10%, Classic (Cortisol) 50%, everything
+	## else 100%.
 	match ModeManager.current_mode:
 		ModeManager.Mode.PRACTICE:
-			return 0.01
-		ModeManager.Mode.CLASSIC:
 			return 0.10
-		ModeManager.Mode.DOPAMINE:
+		ModeManager.Mode.CLASSIC:
 			return 0.50
-		ModeManager.Mode.OXYTOCIN:
-			return 1.00
-		ModeManager.Mode.PARADISE:
-			return 10.00
 	return 1.00
 
 

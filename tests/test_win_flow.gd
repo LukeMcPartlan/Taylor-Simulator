@@ -215,10 +215,10 @@ func _run_tests() -> void:
 		"classic HUD hides the dopamine bar")
 	hud3.queue_free()
 
-	# --- Savings multipliers: 1% / 10% / 50% / 100% / 1000% in menu order --------
+	# --- Savings multipliers: Serotonin 10%, Classic 50%, rest 100% --------------
 	# Sweep $100 in each mode and check what lands in savings. The sweep
 	# still happens at day end; only the rate is per-mode now.
-	for m in [[5, 1.0], [0, 10.0], [6, 50.0], [7, 100.0], [8, 1000.0]]:
+	for m in [[5, 10.0], [0, 50.0], [6, 100.0], [7, 100.0], [8, 100.0]]:
 		_set_mode(int(m[0]))
 		GS.set("dollars", 100.0)
 		GS.set("savings", 0.0)
