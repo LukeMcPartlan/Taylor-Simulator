@@ -84,12 +84,13 @@ const TASK_COMPLETION_SEROTONIN: float = 8.0
 const START_DOPAMINE: float = 100.0
 const MAX_DOPAMINE: float = 100.0
 const DOPAMINE_DRAIN_PER_HOUR: float = 4.0
-## Oxytocin (Oxytocin Mode only): starts at 50, drains at dopamine's rate.
-## Talking to Luke gives +10; sending him to do a chore costs 10. The day
-## ends on the spot at zero OR at max — too little or too much love.
+## Oxytocin (Oxytocin Mode only): starts at 50, drains at the DEFAULT
+## dopamine rate (DOPAMINE_DRAIN_PER_HOUR — the rate from before Dopamine
+## Mode, NOT its 5x multiplier). Talking to Luke gives +10; sending him
+## to do a chore costs 10. The day ends on the spot at zero — maxing out
+## is fine, too much love doesn't kill you.
 const START_OXYTOCIN: float = 50.0
 const MAX_OXYTOCIN: float = 100.0
-const OXYTOCIN_DRAIN_PER_HOUR: float = 4.0
 const OXYTOCIN_TALK_GAIN: float = 10.0
 const OXYTOCIN_CHORE_COST: float = 10.0
 ## A run is 7 in-game days. Day 7's end completes the run: leftover dollars
@@ -317,20 +318,22 @@ func _process(delta: float) -> void:
 	# --- Cortisol pressure ticks ------------------------------------------------
 	# Discrete ticks (see consts above): each open task adds its flat rate,
 	# and cortisol_tick(amount) tells the HUD to flash "+x cortisol".
-	_cortisol_tick_t += delta
-	while _cortisol_tick_t >= CORTISOL_TICK_SECONDS:
-		_cortisol_tick_t -= CORTISOL_TICK_SECONDS
-		_fire_cortisol_tick(sec_per_hour)
+	# Paradise has no cortisol meter, so no pressure ticks there.
+	if cortisol_enabled():
+		_cortisol_tick_t += delta
+		while _cortisol_tick_t >= CORTISOL_TICK_SECONDS:
+			_cortisol_tick_t -= CORTISOL_TICK_SECONDS
+			_fire_cortisol_tick(sec_per_hour)
 
 	var game_hours: float = delta / sec_per_hour
 
 	serotonin = maxf(serotonin, 0.0)  # nothing drains serotonin passively
 	cortisol = clampf(cortisol, 0.0, METER_MAX)
-	# Standard rule, every mode: nothing drains serotonin any more — open
-	# tasks only ever push cortisol UP. But 100 cortisol ends the day on the
-	# spot with serotonin zeroed. (A mode node may intercept this with its
-	# own flow via the intercept_cortisol_max hook.)
-	if cortisol >= METER_MAX and not _hook("intercept_cortisol_max"):
+	# Standard rule, every mode with cortisol: nothing drains serotonin any
+	# more — open tasks only ever push cortisol UP. But 100 cortisol ends
+	# the day on the spot with serotonin zeroed. (A mode node may intercept
+	# this with its own flow via the intercept_cortisol_max hook.)
+	if cortisol_enabled() and cortisol >= METER_MAX and not _hook("intercept_cortisol_max"):
 		serotonin = 0.0
 		_day_end_reason = "cortisol"
 		_wipe_run_dollars()
@@ -339,22 +342,20 @@ func _process(delta: float) -> void:
 	# Dopamine drains over the day; the phone tops it back up. Hitting zero
 	# ends the day on the spot — same severity as maxing cortisol.
 	# (Dopamine Mode multiplies the drain 5x via the dopamine_drain_mult hook.)
-	dopamine = clampf(dopamine - DOPAMINE_DRAIN_PER_HOUR * _dopamine_drain_mult() * game_hours, 0.0, MAX_DOPAMINE)
-	if dopamine <= 0.0:
-		_day_end_reason = "dopamine"
-		_wipe_run_dollars()
-		_end_day()
-		return
-	# Oxytocin (Oxytocin Mode only): drains at dopamine's base rate. Talking
-	# to Luke (+10) tops it up; chore duty (-10) spends it. Either extreme —
-	# zero or max — ends the day on the spot.
-	if _hook("oxytocin_enabled"):
-		if oxytocin >= MAX_OXYTOCIN:
-			_day_end_reason = "oxytocin_max"
+	# Paradise has no dopamine meter: no drain, no day-end.
+	if dopamine_enabled():
+		dopamine = clampf(dopamine - DOPAMINE_DRAIN_PER_HOUR * _dopamine_drain_mult() * game_hours, 0.0, MAX_DOPAMINE)
+		if dopamine <= 0.0:
+			_day_end_reason = "dopamine"
 			_wipe_run_dollars()
 			_end_day()
 			return
-		oxytocin = clampf(oxytocin - OXYTOCIN_DRAIN_PER_HOUR * game_hours, 0.0, MAX_OXYTOCIN)
+	# Oxytocin (Oxytocin Mode only): drains at the DEFAULT dopamine rate
+	# (DOPAMINE_DRAIN_PER_HOUR). Talking to Luke (+10) tops it up; chore
+	# duty (-10) spends it. Only zero ends the day on the spot — maxing
+	# out is fine.
+	if _hook("oxytocin_enabled"):
+		oxytocin = clampf(oxytocin - DOPAMINE_DRAIN_PER_HOUR * game_hours, 0.0, MAX_OXYTOCIN)
 		if oxytocin <= 0.0:
 			_day_end_reason = "oxytocin_zero"
 			_wipe_run_dollars()
@@ -394,6 +395,20 @@ func oxytocin_enabled() -> bool:
 	## True only in Oxytocin Mode: the meter drains and can end the day.
 	var v = _hook("oxytocin_enabled")
 	return bool(v) if v != null else false
+
+
+func cortisol_enabled() -> bool:
+	## True everywhere except Paradise: cortisol pressure and the
+	## 100-cortisol day-end only apply when this meter is in play.
+	var v = _hook("cortisol_enabled")
+	return bool(v) if v != null else true
+
+
+func dopamine_enabled() -> bool:
+	## True everywhere except Paradise: dopamine drains and zero ends the
+	## day only when this meter is in play.
+	var v = _hook("dopamine_enabled")
+	return bool(v) if v != null else true
 
 
 func luke_chore_duty_enabled() -> bool:
@@ -716,6 +731,9 @@ func add_serotonin(amount: float) -> void:
 
 func add_dopamine(amount: float) -> void:
 	## The phone's whole job: tops up the dopamine bar (clamped 0..MAX).
+	## No-op in modes without a dopamine meter (Paradise).
+	if not dopamine_enabled():
+		return
 	dopamine = clampf(dopamine + amount, 0.0, MAX_DOPAMINE)
 	dopamine_changed.emit(dopamine)
 
@@ -729,6 +747,9 @@ func add_oxytocin(amount: float) -> void:
 
 func add_cortisol(amount: float) -> void:
 	## All cortisol GAINS route through here so modes can scale them.
+	## No-op in modes without a cortisol meter (Paradise).
+	if not cortisol_enabled():
+		return
 	cortisol = clampf(cortisol + amount * get_cortisol_gain_mult(), 0.0, METER_MAX)
 	meters_changed.emit(serotonin, cortisol)
 
@@ -958,11 +979,11 @@ func bird_found(bird_id: String) -> bool:
 
 func interact_luke() -> void:
 	## Talking to Luke: +10 serotonin, +3 cortisol, +5 dopamine — plus +10
-	## oxytocin, but only in Oxytocin Mode.
+	## oxytocin in any mode where oxytocin is in play (Oxytocin, Paradise).
 	add_serotonin(10.0)
 	add_cortisol(3.0)
 	add_dopamine(5.0)
-	if ModeManager.current_mode == ModeManager.Mode.OXYTOCIN:
+	if oxytocin_enabled():
 		add_oxytocin(OXYTOCIN_TALK_GAIN)
 
 

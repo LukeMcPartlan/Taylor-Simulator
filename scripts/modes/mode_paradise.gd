@@ -1,11 +1,14 @@
 extends "res://scripts/modes/mode_cortisol.gd"
 ## PARADISE MODE node — the reward for winning Oxytocin Mode.
 ##
-## ROSTER ENTRY ONLY: Paradise gameplay (exploring, hobbies) is NOT built
-## yet. Until it is, this node adds no gameplay overrides — the base sim
-## (Cortisol Mode rules) runs underneath, exactly like mode_cortisol.gd.
-## The win flow unlocks it; the main menu shows the card; starting it just
-## plays the base game until Luke builds the real Paradise systems.
+## Only TWO meters live here: serotonin and oxytocin. Cortisol and dopamine
+## are not in play at all (no pressure, no drain, no day-end from either,
+## no phone — the phone's whole job was topping up dopamine). Oxytocin
+## drains at the default dopamine rate and only zero ends the day.
+##
+## ROSTER ENTRY ONLY for the rest: Paradise gameplay (exploring, hobbies)
+## is NOT built yet. Until it is, the base sim runs underneath with just
+## these two meters. The win flow unlocks it; the main menu shows the card.
 
 
 func mode_id() -> int:
@@ -14,3 +17,18 @@ func mode_id() -> int:
 
 func hud_tag() -> String:
 	return "🌴 PARADISE"
+
+
+func cortisol_enabled() -> bool:
+	## Paradise has no cortisol meter.
+	return false
+
+
+func dopamine_enabled() -> bool:
+	## Paradise has no dopamine meter — and no phone to top it up.
+	return false
+
+
+func oxytocin_enabled() -> bool:
+	## Paradise has oxytocin: it drains and zero ends the day.
+	return true

@@ -86,7 +86,7 @@ func _build() -> void:
 	vbox.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "16 hours. 2 meters. 1 unhinged husband. good luck."
+	subtitle.text = "16 hours. 4 lives to manage. Good luck."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_override("font", PIXEL_FONT)
 	subtitle.add_theme_font_size_override("font_size", 13)

@@ -2,8 +2,10 @@ extends "res://scripts/modes/mode_cortisol.gd"
 ## OXYTOCIN MODE node — Cortisol Mode with an oxytocin meter and a remote
 ## control for Luke. Press Q near him and he teleports to the nearest open
 ## chore and does it (costs 10 oxytocin); talking to him gives +10.
-## Oxytocin starts at 50, drains at dopamine's rate, and the day ends on
-## the spot at zero or at max.
+## Oxytocin starts at 50, drains at the default dopamine rate, and the day
+## ends on the spot at zero — maxing out is fine. The dopamine drain
+## penalty still applies here (dopamine drains at its base rate and zero
+## ends the day, same as everywhere).
 
 
 func mode_id() -> int:

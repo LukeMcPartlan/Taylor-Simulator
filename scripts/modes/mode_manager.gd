@@ -56,7 +56,7 @@ const MODE_CARDS: Array = [
 	{
 		"mode": Mode.PARADISE,
 		"name": "🌴 Paradise Mode",
-		"desc": "The open road, hobbies, exploring — the reward for winning Oxytocin Mode. (Paradise gameplay is still being built; for now it plays like Cortisol Mode.)",
+		"desc": "The open road, hobbies, exploring — the reward for winning Oxytocin Mode. Only serotonin and oxytocin here: no cortisol, no dopamine, no phone. (Paradise gameplay is still being built.)",
 		"locked_desc": "Locked — WIN Oxytocin Mode: buy the red Kia for $500 at the oxytocin laptop (📦 AMAZON tab) and drive it to the end of the road.",
 	},
 ]

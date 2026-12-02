@@ -127,6 +127,49 @@ func _run_tests() -> void:
 			"paradise node reports id 8")
 		_check(String(hook.call("hud_tag")).find("PARADISE") >= 0,
 			"paradise node has a PARADISE hud tag")
+
+	# --- Paradise meters: serotonin + oxytocin only ------------------------------
+	_check(not bool(GS.call("cortisol_enabled")),
+		"paradise has no cortisol meter")
+	_check(not bool(GS.call("dopamine_enabled")),
+		"paradise has no dopamine meter")
+	_check(bool(GS.call("oxytocin_enabled")),
+		"paradise has an oxytocin meter")
+	# Dopamine does not drain in Paradise; oxytocin does (at the default
+	# dopamine rate). Cortisol does not climb from open tasks.
+	GS.set("dopamine", 50.0)
+	GS.set("oxytocin", 50.0)
+	GS.set("cortisol", 0.0)
+	await _frames(120)
+	_check(absf(float(GS.get("dopamine")) - 50.0) < 0.01,
+		"dopamine does not drain in paradise")
+	_check(float(GS.get("oxytocin")) < 50.0,
+		"oxytocin drains in paradise")
+	_check(float(GS.get("cortisol")) <= 0.01,
+		"cortisol does not climb in paradise")
+	# Talking to Luke gives oxytocin here too (oxytocin is in play).
+	GS.set("oxytocin", 40.0)
+	GS.call("interact_luke")
+	_check(absf(float(GS.get("oxytocin")) - 50.0) < 0.01,
+		"talking to Luke gives +10 oxytocin in paradise")
+
+	# --- Paradise HUD: no phone button, oxy bar shown ----------------------------
+	var hud = load("res://scenes/ui/hud.tscn").instantiate()
+	root.add_child(hud)
+	await _frames(5)
+	var phone_btn = hud.get_node_or_null("PhoneButton")
+	_check(phone_btn != null and not bool(phone_btn.visible),
+		"paradise HUD has no phone button")
+	var oxy_bar = hud.get_node_or_null("TopLeft/Panel/Margin/VBox/OxytocinBar")
+	_check(oxy_bar != null and bool(oxy_bar.visible),
+		"paradise HUD shows the oxytocin bar")
+	var cort_bar = hud.get_node_or_null("TopLeft/Panel/Margin/VBox/CortisolBar")
+	_check(cort_bar != null and not bool(cort_bar.visible),
+		"paradise HUD hides the cortisol bar")
+	var dop_bar = hud.get_node_or_null("TopLeft/Panel/Margin/VBox/DopamineBar")
+	_check(dop_bar != null and not bool(dop_bar.visible),
+		"paradise HUD hides the dopamine bar")
+	hud.queue_free()
 	_set_mode(MODE_OXYTOCIN)
 
 	# --- The YOU WIN screen (unit) --------------------------------------------------

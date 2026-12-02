@@ -77,17 +77,28 @@ func _ready() -> void:
 	mode_tag.text = GameState.get_hud_tag()
 	_build_mode_widgets()
 	# Practice mode has zero cortisol all day: hide the bar and its label.
-	if ModeManager.current_mode == ModeManager.Mode.PRACTICE:
+	# Paradise has no cortisol meter either.
+	if ModeManager.current_mode == ModeManager.Mode.PRACTICE \
+			or ModeManager.current_mode == ModeManager.Mode.PARADISE:
 		cortisol_bar.hide()
 		cortisol_label.hide()
-	# The oxytocin bar only exists in Oxytocin Mode.
-	if ModeManager.current_mode != ModeManager.Mode.OXYTOCIN:
+	# Paradise has no dopamine meter either: hide the bar and its label.
+	if ModeManager.current_mode == ModeManager.Mode.PARADISE:
+		dopamine_bar.hide()
+		dopamine_label.hide()
+	# The oxytocin bar only exists where oxytocin is in play (Oxytocin, Paradise).
+	if not GameState.oxytocin_enabled():
 		oxytocin_bar.hide()
 		oxytocin_label.hide()
+	# Paradise has no phone: its whole job was topping up dopamine.
+	if ModeManager.current_mode == ModeManager.Mode.PARADISE:
+		phone_button.hide()
 	# Permanent hint under the task list: what talking to Luke does.
 	var luke_hint := Label.new()
 	if ModeManager.current_mode == ModeManager.Mode.OXYTOCIN:
 		luke_hint.text = "Speaking to Luke gives oxytocin too. Press Q near him to send him to do a chore (-10 oxytocin)."
+	elif ModeManager.current_mode == ModeManager.Mode.PARADISE:
+		luke_hint.text = "Speaking to Luke gives serotonin and oxytocin."
 	else:
 		luke_hint.text = "Speaking to Luke will increase dopamine, serotonin, and cortisol levels."
 	luke_hint.add_theme_font_size_override("font_size", 12)
@@ -263,8 +274,6 @@ func _on_day_ended() -> void:
 		day_over_label.text = "Day %d cut short — dopamine hit zero!" % int(summary["day"])
 	elif String(summary.get("end_reason", "")) == "oxytocin_zero":
 		day_over_label.text = "Day %d cut short — oxytocin hit zero!" % int(summary["day"])
-	elif String(summary.get("end_reason", "")) == "oxytocin_max":
-		day_over_label.text = "Day %d cut short — oxytocin maxed out!" % int(summary["day"])
 	elif String(summary.get("end_reason", "")) == "past_bedtime":
 		day_over_label.text = "Day %d cut short — up past 1 AM, serotonin wiped!" % int(summary["day"])
 	elif String(summary.get("end_reason", "")) == "bedtime":

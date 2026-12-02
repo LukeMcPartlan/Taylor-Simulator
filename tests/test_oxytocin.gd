@@ -1,11 +1,12 @@
 extends SceneTree
 ## Headless verification for Oxytocin Mode (mode 7):
-##  - oxytocin starts at 50, drains at dopamine's rate, clamps 0..100
+##  - oxytocin starts at 50, drains at the default dopamine rate, clamps 0..100
 ##  - talking to Luke gives +10 oxytocin
 ##  - Q near Luke sends him to the nearest open chore: teleports him,
 ##    completes it as his work (delegated), costs 10 oxytocin
 ##  - chore duty does nothing outside Oxytocin Mode
-##  - day ends at oxytocin 0 ("oxytocin_zero") or 100 ("oxytocin_max")
+##  - day ends at oxytocin 0 only ("oxytocin_zero"); maxing out is fine
+##  - the dopamine drain penalty still applies (dopamine drains, zero ends day)
 ##  - menu card exists (locked $500); dopamine store sells the unlock;
 ##    oxytocin store sells the 6 products + the Kia ($500, no mode unlock)
 ##  - oxytocin's bird is the pigeon
@@ -85,14 +86,21 @@ func _run_tests() -> void:
 	_check(absf(float(gs.get("oxytocin")) - 50.0) < 1.0,
 		"oxytocin starts at 50")
 
-	# --- Drain rate matches dopamine's ----------------------------------------
-	_check(absf(float(GS.OXYTOCIN_DRAIN_PER_HOUR) - float(GS.DOPAMINE_DRAIN_PER_HOUR)) < 0.001,
-		"oxytocin drains at dopamine's rate")
+	# --- Drain rate is the default dopamine rate --------------------------------
+	# Oxy drains at DOPAMINE_DRAIN_PER_HOUR (4.0/hr, the rate from before
+	# Dopamine Mode — NOT its 5x multiplier). Verify it by draining both
+	# meters over the same window: they must drop by the same amount.
+	# (Frame-rate independent — headless runs faster than 60fps, so the
+	# absolute drop per frame count is not a fixed number.)
 	gs.set("oxytocin", 50.0)
+	gs.set("dopamine", 50.0)
 	await _frames(120)
-	_check(float(gs.get("oxytocin")) < 50.0, "oxytocin drains over time")
-
-	# --- Talking to Luke gives +10 oxytocin -----------------------------------
+	var oxy_dropped: float = 50.0 - float(gs.get("oxytocin"))
+	var dop_dropped: float = 50.0 - float(gs.get("dopamine"))
+	_check(oxy_dropped > 0.0, "oxytocin drains over time")
+	_check(dop_dropped > 0.0, "dopamine drains over time in oxy mode")
+	_check(absf(oxy_dropped - dop_dropped) < 0.05,
+		"oxytocin drains at the default dopamine rate (oxy -%.2f, dop -%.2f)" % [oxy_dropped, dop_dropped])
 	gs.set("oxytocin", 40.0)
 	gs.call("interact_luke")
 	_check(absf(float(gs.get("oxytocin")) - 50.0) < 0.01,
@@ -208,15 +216,16 @@ func _run_tests() -> void:
 	_check(String(summary.get("end_reason", "")) == "oxytocin_zero",
 		"day summary flags the oxytocin_zero ending")
 
-	# --- Max oxytocin ends the day ----------------------------------------------
+	# --- Max oxytocin does NOT end the day --------------------------------------
+	# Only zero kills. Maxing out is fine — too much love doesn't end it.
 	gs.call("start_new_day")
 	await _frames(5)
 	gs.set("oxytocin", 100.0)
 	await _frames(30)
-	_check(not bool(gs.get("sim_running")), "oxytocin max ends the day")
+	_check(bool(gs.get("sim_running")), "oxytocin max does not end the day")
 	summary = gs.call("get_day_summary")
-	_check(String(summary.get("end_reason", "")) == "oxytocin_max",
-		"day summary flags the oxytocin_max ending")
+	_check(String(summary.get("end_reason", "")) != "oxytocin_max",
+		"no oxytocin_max ending exists")
 
 	# --- Chore duty does nothing outside Oxytocin Mode --------------------------
 	_set_mode(MODE_CLASSIC)
