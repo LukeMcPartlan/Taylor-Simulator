@@ -99,6 +99,11 @@ func _run_tests(mode_name: String) -> void:
 	var luke_marker: Node2D = root.get_node("Main/World/Spawns/luke")
 	_check(luke.global_position.distance_to(luke_marker.global_position) < 40.0,
 		"luke starts in bed")
+	# The marker must sit OVER the bed art, not off its edge on the stairs:
+	# bed.png is 32x32 at scale 3, so its half-width is 48px.
+	var bed: Node2D = root.get_node("Main/World/Decor/bed")
+	_check(absf(luke_marker.global_position.x - bed.global_position.x) <= 48.0,
+		"luke bed marker is over the bed (dx=%.1f)" % absf(luke_marker.global_position.x - bed.global_position.x))
 
 	# --- Chris asleep in bed, black sprite ----------------------------------
 	var chris = get_nodes_in_group("chris")[0]

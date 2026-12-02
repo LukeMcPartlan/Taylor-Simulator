@@ -918,7 +918,7 @@ texture = ExtResource("32_preview")
 position = Vector2(655, -353)
 
 [node name="luke" type="Marker2D" parent="World/Spawns" unique_id=487209044]
-position = Vector2(275, -340)
+position = Vector2(211, -404)
 
 [node name="Preview" type="Sprite2D" parent="World/Spawns/luke" unique_id=1849922678]
 position = Vector2(0, -32)
